@@ -1,19 +1,10 @@
-# Configuração do Render (Blueprint).
-# No Render: New -> Blueprint -> escolha este repositório.
-# Ele só vai pedir para você colar a DATABASE_URL do Neon.
+# Configuração do Render (Blueprint): site estático, grátis.
+# Não usa servidor nem banco de dados; publica a pasta "public".
 services:
   - type: web
     name: tacoblox
-    runtime: node
-    plan: free
-    region: virginia
+    runtime: static
     branch: main
-    buildCommand: npm install
-    startCommand: npm start
-    healthCheckPath: /healthz
+    buildCommand: echo "Site estatico, nada para compilar"
+    staticPublishPath: ./public
     autoDeploy: true
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: DATABASE_URL
-        sync: false

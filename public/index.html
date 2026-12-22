@@ -749,6 +749,11 @@
       border-color: var(--primary);
     }
 
+    .field-input.field-missing {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    }
+
     .field-color {
       width: 100%;
       height: 38px;
@@ -1374,51 +1379,6 @@
       text-align: center;
     }
 
-    /* CONTAS (LOGIN / CADASTRO) */
-    .auth-card {
-      text-align: left;
-      max-width: 420px;
-    }
-    .auth-card h3 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      text-align: center;
-    }
-    .auth-tabs {
-      justify-content: center;
-    }
-    .auth-label {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.86rem;
-      font-weight: 800;
-    }
-    .auth-error {
-      margin: 0;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(239, 68, 68, 0.12);
-      border: 2px solid var(--danger);
-      color: var(--danger-dark);
-      font-size: 0.86rem;
-      font-weight: 800;
-    }
-    html[data-theme="dark"] .auth-error {
-      color: #FCA5A5;
-    }
-    .auth-small {
-      margin: 0;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    .field-input:disabled {
-      opacity: 0.75;
-      cursor: not-allowed;
-    }
-
     /* =====================================================================
        6. RESPONSIVIDADE (TABLET & MOBILE)
        ===================================================================== */
@@ -1514,12 +1474,10 @@
       </div>
 
       <nav class="nav-actions" aria-label="Ações principais">
-        <div class="status-pill local" id="conn-pill" title="Status de sincronização">
+        <div class="status-pill local" title="Os jogos ficam guardados neste navegador">
           <span class="status-dot"></span>
-          <span id="conn-label">Modo local</span>
+          <span>Salvo neste aparelho</span>
         </div>
-        <button type="button" class="btn-ui hidden" id="btn-reconnect">🔄 Reconectar</button>
-        <button type="button" class="btn-ui hidden" id="btn-account" title="Sua conta">👤 Entrar</button>
         <button type="button" class="btn btn-primary" id="btn-criasoes">
           🏆 CRIAÇÕES <span class="count-badge" id="nav-count">0</span>
         </button>
@@ -1534,11 +1492,11 @@
     <section class="hero">
       <div>
         <h2>Crie e jogue minigames em HTML!</h2>
-        <p>Use blocos coloridos estilo Scratch ou cole seu código HTML. Aperte <strong>ACABEI</strong> e o <strong>TacoBot</strong> executa na hora e publica na comunidade!</p>
+        <p>Use blocos coloridos estilo Scratch ou cole seu código HTML. Aperte <strong>ACABEI</strong> e o <strong>TacoBot</strong> executa na hora e guarda seu jogo em CRIAÇÕES!</p>
         <div class="hero-badges">
           <span class="hero-chip">🧩 Blocos encaixáveis</span>
           <span class="hero-chip">🤖 TacoBot Executor</span>
-          <span class="hero-chip">👥 Só jogos de pessoas reais</span>
+          <span class="hero-chip">⬇️ Baixe e compartilhe</span>
         </div>
       </div>
       <button type="button" class="btn btn-yellow" id="btn-hero-create">➕ Criar jogo agora</button>
@@ -1573,9 +1531,9 @@
       <span class="welcome-badge">⚠️ Aviso Importante</span>
       <div id="welcome-heading" class="welcome-msg">SÓ EXECUTAMOS CÓDIGOS EM HTML</div>
       <p style="margin:0;color:var(--text-muted);font-weight:700;">
-        No TACOBLOX você monta jogos com blocos tipo Scratch ou cola código HTML puro. O <strong>TacoBot</strong> roda seu jogo em ambiente isolado e publica em <strong>CRIAÇÕES</strong>!
+        No TACOBLOX você monta jogos com blocos tipo Scratch ou cola código HTML puro. O <strong>TacoBot</strong> roda seu jogo em ambiente isolado e guarda em <strong>CRIAÇÕES</strong>!
       </p>
-      <p class="privacy-note">🔒 Dica de segurança: crie sua conta com um apelido. Não use seu nome completo nem telefone, e não repita a senha que você usa em outros sites.</p>
+      <p class="privacy-note">💾 Seus jogos ficam salvos neste aparelho. Para mostrar a alguém, use o botão <strong>⬇️ .html</strong> e envie o arquivo.<br>🔒 Ao publicar, escreva só um apelido: nada de nome completo, telefone ou senha.</p>
       <button type="button" class="btn btn-accent" id="btn-enter-site" style="font-size:1.05rem;padding:12px 20px;">🚀 Entrar no Tacoblox</button>
     </div>
   </div>
@@ -1596,7 +1554,7 @@
 
       <div class="studio-meta-row">
         <input type="text" id="studio-title" class="field-input" maxlength="50" placeholder="Nome do jogo (ex: Caça Taco)">
-        <input type="text" id="studio-author" class="field-input" maxlength="24" placeholder="Seu apelido" title="Nome que aparece no card do jogo">
+        <input type="text" id="studio-author" class="field-input" maxlength="24" placeholder="Quem fez o jogo? (apelido)" title="Nome que aparece no card do jogo" required>
         <input type="text" id="studio-emoji" class="field-input" maxlength="16" value="🎮" placeholder="Emoji" title="Emoji do card" style="text-align:center;font-size:1.15rem;">
         <input type="color" id="studio-color" class="field-color" value="#4C5BFF" title="Cor de destaque do card">
         <input type="text" id="studio-desc" class="field-input" maxlength="110" placeholder="Descrição curtinha (opcional)">
@@ -1720,33 +1678,6 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <!-- Modal de Conta (entrar / criar conta) -->
-  <div id="auth-modal" class="modal-backdrop hidden" style="z-index:140;" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-    <form class="modal-card auth-card" id="auth-form" novalidate>
-      <h3 id="auth-title">Entrar no TACOBLOX</h3>
-      <div class="tab-group auth-tabs" role="tablist" aria-label="Tipo de acesso">
-        <button type="button" class="tab-btn active" data-auth-tab="login">Entrar</button>
-        <button type="button" class="tab-btn" data-auth-tab="register">Criar conta</button>
-      </div>
-      <p class="privacy-note hidden" id="auth-hint"></p>
-      <label class="auth-label">Nome de usuário
-        <input type="text" id="auth-username" class="field-input" autocomplete="username" maxlength="20" placeholder="ex: taco_mestre" required>
-      </label>
-      <label class="auth-label">Senha
-        <input type="password" id="auth-password" class="field-input" autocomplete="current-password" maxlength="72" required>
-      </label>
-      <label class="auth-label hidden" id="auth-confirm-wrap">Confirmar senha
-        <input type="password" id="auth-password2" class="field-input" autocomplete="new-password" maxlength="72">
-      </label>
-      <p class="auth-small" id="auth-rules">Usuário: 3 a 20 caracteres (letras, números, _ . -). Senha: no mínimo 6 caracteres.</p>
-      <p class="auth-error hidden" id="auth-error" role="alert"></p>
-      <div class="confirm-actions">
-        <button type="button" class="btn-ui" id="btn-auth-cancel">Cancelar</button>
-        <button type="submit" class="btn btn-primary" id="btn-auth-submit">Entrar</button>
-      </div>
-    </form>
   </div>
 
   <!-- Modal de Confirmação (substitui confirm/alert) -->
@@ -2089,21 +2020,12 @@
     let blocksRevision = 0;
     let lastCompileCached = false;
 
-    // Estado do servidor (API + contas + banco Neon)
-    let serverReady = false;      // true quando a API /api respondeu
-    let useLocalFallback = false; // true quando não há servidor (ex.: arquivo aberto direto)
-    let isLoading = true;
-    let currentUser = null;       // { id, username } quando há alguém conectado
-    let authReadyPromise = Promise.resolve();
-    let pollTimer = null;
-    let authMode = 'login';
-    let authAfter = null;
-    let localUid = storageGet(window.localStorage, LOCAL_UID_KEY) || '';
-    if (!localUid) {
-      localUid = uid('user');
-      storageSet(window.localStorage, LOCAL_UID_KEY, localUid);
+    // Identificador deste aparelho (marca quais jogos são "meus")
+    let currentUid = storageGet(window.localStorage, LOCAL_UID_KEY) || '';
+    if (!currentUid) {
+      currentUid = uid('user');
+      storageSet(window.localStorage, LOCAL_UID_KEY, currentUid);
     }
-    let currentUid = localUid;
 
     // Estado da interface
     let activeFilter = 'all';
@@ -2842,39 +2764,9 @@
     };
 
     // =========================================================================
-    // 7. SERVIDOR (API + CONTAS + NEON) COM MODO LOCAL DE RESERVA
+    // 7. JOGOS GUARDADOS NESTE APARELHO (localStorage)
     // =========================================================================
-    const API_TIMEOUT_MS = 15000;
-    const POLL_MS = 30000;
-
-    // Chamada à API do próprio site. Erros viram exceções com .status
-    const api = async (method, path, body) => {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), API_TIMEOUT_MS) : null;
-      try {
-        const opts = {
-          method,
-          credentials: 'same-origin',
-          headers: { Accept: 'application/json' },
-          signal: ctrl ? ctrl.signal : undefined
-        };
-        if (method !== 'GET') {
-          opts.headers['Content-Type'] = 'application/json';
-          opts.body = JSON.stringify(body || {});
-        }
-        const res = await fetch(path, opts);
-        let data = null;
-        try { data = await res.json(); } catch { data = null; }
-        if (!res.ok) {
-          const err = new Error((data && data.error) || ('Erro ' + res.status));
-          err.status = res.status;
-          throw err;
-        }
-        return data || {};
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
-    };
+    const isLoading = false;
 
     const isHumanGame = (data) => Boolean(data && data.createdByHuman === true && data.isBot !== true);
 
@@ -2893,7 +2785,6 @@
       const title = String(d.title || 'Sem título').slice(0, 50);
       const author = String(d.author || 'Criador').slice(0, 24);
       const description = String(d.description || '').slice(0, 110);
-      const createdAt = normalizeCreatedAt(d.createdAt);
       return {
         id: String(id),
         title,
@@ -2902,16 +2793,14 @@
         emoji: cutChars(d.emoji || '🎮', 8) || '🎮',
         color: safeColor(d.color, '#4C5BFF'),
         description,
-        code: typeof d.code === 'string' ? d.code : '',
+        code: String(d.code || ''),
         blocks,
         views: Math.max(0, Number(d.views) || 0),
         likes: Math.max(0, Number(d.likes) || 0),
-        createdAt,
-        updatedAt: d.updatedAt !== undefined ? normalizeCreatedAt(d.updatedAt) : createdAt,
+        createdAt: normalizeCreatedAt(d.createdAt),
         createdByHuman: true,
         isBot: false,
-        _full: typeof d.code === 'string',
-        _hasBlocks: d.hasBlocks !== undefined ? Boolean(d.hasBlocks) : blocks.length > 0,
+        _hasBlocks: blocks.length > 0,
         _searchText: (title + ' ' + author + ' ' + description).toLowerCase()
       };
     };
@@ -2944,16 +2833,6 @@
       return gamesById.get(id);
     };
 
-    const setConnStatus = (kind, text, showReconnect) => {
-      const pill = dom('conn-pill');
-      const label = dom('conn-label');
-      const rec = dom('btn-reconnect');
-      if (pill) pill.className = 'status-pill ' + kind;
-      if (label) label.textContent = text;
-      if (rec) rec.classList.toggle('hidden', !showReconnect);
-    };
-
-    // ---------- Modo local (sem servidor): salva só neste navegador ----------
     const loadLocalGames = () => {
       const list = [];
       try {
@@ -2972,10 +2851,22 @@
       return list;
     };
 
+    // Grava a lista; devolve false se o navegador estiver sem espaço
     const saveLocalGames = () => {
-      if (!useLocalFallback) return;
-      const onlyHuman = games.filter((g) => g.createdByHuman === true && g.isBot !== true);
-      storageSet(window.localStorage, LOCAL_GAMES_KEY, JSON.stringify(onlyHuman));
+      try {
+        const onlyHuman = games
+          .filter((g) => g.createdByHuman === true && g.isBot !== true)
+          .map((g) => ({
+            id: g.id, title: g.title, author: g.author, authorUid: g.authorUid,
+            emoji: g.emoji, color: g.color, description: g.description,
+            code: g.code, blocks: g.blocks, views: g.views, likes: g.likes,
+            createdAt: g.createdAt, createdByHuman: true, isBot: false
+          }));
+        window.localStorage.setItem(LOCAL_GAMES_KEY, JSON.stringify(onlyHuman));
+        return true;
+      } catch {
+        return false;
+      }
     };
 
     const scheduleSaveLocalGames = () => {
@@ -2994,242 +2885,10 @@
       }
     };
 
-    const canSyncCloud = () => Boolean(serverReady && !useLocalFallback);
-
-    // ---------- Conta do usuário ----------
-    const syncAuthorField = () => {
-      const input = dom('studio-author');
-      if (!input) return;
-      if (canSyncCloud()) {
-        input.disabled = true;
-        input.value = currentUser ? currentUser.username : '';
-        input.placeholder = currentUser ? '' : 'Entre para publicar';
-        input.title = 'O autor é o nome da sua conta';
-      } else {
-        input.disabled = false;
-        input.placeholder = 'Seu apelido';
-        input.title = 'Nome que aparece no card do jogo';
-      }
-    };
-
-    const updateAccountUi = () => {
-      const btn = dom('btn-account');
-      if (btn) {
-        btn.classList.toggle('hidden', !canSyncCloud());
-        btn.textContent = currentUser ? '👤 ' + currentUser.username : '👤 Entrar';
-        btn.title = currentUser ? 'Conectado como ' + currentUser.username : 'Entrar ou criar conta';
-      }
-      syncAuthorField();
-      if (!dom('studio-modal').classList.contains('hidden')) updateSaveNewButton();
-      syncOpenPlayer();
-      renderGames();
-    };
-
-    const setCurrentUser = (user, likedIds) => {
-      currentUser = user && user.id !== undefined && user.id !== null
-        ? { id: String(user.id), username: String(user.username || '') }
-        : null;
-      if (canSyncCloud()) {
-        currentUid = currentUser ? currentUser.id : '__visitante__';
-        likedSet.clear();
-        (Array.isArray(likedIds) ? likedIds : []).forEach((id) => likedSet.add(String(id)));
-      } else {
-        currentUid = localUid;
-      }
-      updateAccountUi();
-    };
-
-    // ---------- Lista de jogos vinda do servidor ----------
-    const applyFullData = (target, full) => {
-      if (!target || !full) return;
-      target.code = full.code;
-      target.blocks = full.blocks;
-      target._hasBlocks = full.blocks.length > 0;
-      target._full = true;
-    };
-
-    const loadCloudGames = async () => {
-      const data = await api('GET', '/api/games');
-      const prevById = new Map(games.map((g) => [g.id, g]));
-      games = (Array.isArray(data.games) ? data.games : []).map((raw) => {
-        const g = normalizeGame(raw.id, raw);
-        const prev = prevById.get(g.id);
-        // Reaproveita o código já baixado se o jogo não mudou
-        if (prev && prev._full && prev.updatedAt === g.updatedAt) applyFullData(g, prev);
-        return g;
-      });
-      gamesIndexDirty = true;
-      isLoading = false;
-      renderGames();
-      syncOpenPlayer();
-    };
-
-    // A lista não traz o código (pode ser grande); baixa sob demanda
-    const ensureFullGame = async (g) => {
-      if (!g || g._full || !canSyncCloud()) return g;
-      const data = await api('GET', '/api/games/' + encodeURIComponent(g.id));
-      const full = normalizeGame(g.id, data.game);
-      applyFullData(g, full);
-      const cur = getGameById(g.id);
-      if (cur && cur !== g) applyFullData(cur, full);
-      return cur || g;
-    };
-
-    const stopPolling = () => {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-    };
-
-    const refreshCloud = async () => {
-      if (!canSyncCloud() || document.hidden) return;
-      try {
-        await loadCloudGames();
-        setConnStatus('cloud', 'Online', false);
-      } catch {
-        setConnStatus('offline', 'Sem conexão', true);
-      }
-    };
-
-    const startPolling = () => {
-      stopPolling();
-      pollTimer = setInterval(refreshCloud, POLL_MS);
-    };
-
-    const activateLocalMode = (reasonLabel, allowReconnect) => {
-      stopPolling();
-      serverReady = false;
-      useLocalFallback = true;
-      isLoading = false;
-      games = loadLocalGames();
-      gamesIndexDirty = true;
-      setConnStatus(allowReconnect ? 'offline' : 'local', reasonLabel || 'Modo local', Boolean(allowReconnect));
-      setCurrentUser(null, []);
-    };
-
-    const initServer = async () => {
-      if (window.location.protocol === 'file:') {
-        activateLocalMode('Modo local', false);
-        return;
-      }
-      setConnStatus('local', 'Conectando...', false);
-      try {
-        const me = await api('GET', '/api/auth/me');
-        serverReady = true;
-        useLocalFallback = false;
-        setCurrentUser(me.user, me.likedIds);
-        await loadCloudGames();
-        setConnStatus('cloud', 'Online', false);
-        startPolling();
-      } catch (err) {
-        if (serverReady) {
-          // A API respondeu antes, mas agora falhou: mantém o que já está na tela
-          isLoading = false;
-          renderGames();
-          setConnStatus('offline', 'Sem conexão', true);
-          return;
-        }
-        const noServer = Boolean(err && err.status === 404);
-        activateLocalMode(noServer ? 'Modo local' : 'Offline (modo local)', !noServer);
-      }
-    };
-
-    // ---------- Modal de conta (entrar / criar conta) ----------
     const refreshBodyLock = () => {
-      const anyOpen = ['welcome-modal', 'studio-modal', 'player-modal', 'auth-modal']
+      const anyOpen = ['welcome-modal', 'studio-modal', 'player-modal']
         .some((id) => dom(id) && !dom(id).classList.contains('hidden'));
       document.body.classList.toggle('modal-open', anyOpen);
-    };
-
-    const setAuthMode = (mode) => {
-      authMode = mode === 'register' ? 'register' : 'login';
-      const isReg = authMode === 'register';
-      document.querySelectorAll('[data-auth-tab]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.authTab === authMode);
-      });
-      dom('auth-title').textContent = isReg ? 'Criar conta no TACOBLOX' : 'Entrar no TACOBLOX';
-      dom('btn-auth-submit').textContent = isReg ? 'Criar conta' : 'Entrar';
-      dom('auth-confirm-wrap').classList.toggle('hidden', !isReg);
-      dom('auth-rules').classList.toggle('hidden', !isReg);
-      dom('auth-password').setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
-      dom('auth-error').classList.add('hidden');
-    };
-
-    const openAuth = (mode, hint, after) => {
-      if (!canSyncCloud()) {
-        toast('⚠️ As contas só funcionam com o servidor online.');
-        return;
-      }
-      authAfter = typeof after === 'function' ? after : null;
-      setAuthMode(mode || 'login');
-      const hintEl = dom('auth-hint');
-      hintEl.textContent = hint || '';
-      hintEl.classList.toggle('hidden', !hint);
-      dom('auth-password').value = '';
-      dom('auth-password2').value = '';
-      dom('auth-modal').classList.remove('hidden');
-      document.body.classList.add('modal-open');
-      setTimeout(() => {
-        const u = dom('auth-username');
-        if (u) u.focus();
-      }, 30);
-    };
-
-    const closeAuth = () => {
-      authAfter = null;
-      dom('auth-modal').classList.add('hidden');
-      refreshBodyLock();
-    };
-
-    const submitAuth = async (ev) => {
-      ev.preventDefault();
-      const username = dom('auth-username').value.trim();
-      const password = dom('auth-password').value;
-      const errEl = dom('auth-error');
-      const showErr = (m) => {
-        errEl.textContent = m;
-        errEl.classList.remove('hidden');
-      };
-      errEl.classList.add('hidden');
-      if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)) {
-        showErr('Nome de usuário inválido: use de 3 a 20 letras, números, _ . ou -.');
-        return;
-      }
-      if (password.length < 6) {
-        showErr('A senha precisa ter pelo menos 6 caracteres.');
-        return;
-      }
-      if (authMode === 'register' && password !== dom('auth-password2').value) {
-        showErr('As senhas não são iguais.');
-        return;
-      }
-
-      const btn = dom('btn-auth-submit');
-      btn.disabled = true;
-      const wasRegister = authMode === 'register';
-      try {
-        const data = await api('POST', wasRegister ? '/api/auth/register' : '/api/auth/login', { username, password });
-        const after = authAfter;
-        closeAuth();
-        setCurrentUser(data.user, data.likedIds);
-        toast(wasRegister
-          ? '🎉 Conta criada! Boas-vindas, ' + data.user.username + '!'
-          : '👋 Olá de novo, ' + data.user.username + '!');
-        if (after) after();
-      } catch (err) {
-        showErr((err && err.message) || 'Não foi possível entrar agora. Tente de novo.');
-      } finally {
-        btn.disabled = false;
-        dom('auth-password').value = '';
-        dom('auth-password2').value = '';
-      }
-    };
-
-    const logout = async () => {
-      try { await api('POST', '/api/auth/logout', {}); } catch { /* Sai localmente mesmo assim */ }
-      setCurrentUser(null, []);
-      toast('👋 Você saiu da sua conta.');
     };
 
     // =========================================================================
@@ -3856,7 +3515,6 @@
         setDesktopMode('blocks');
       }
 
-      syncAuthorField();
       updateSaveNewButton();
       blocksRevision += 1;
       lastCompiledHtml = '';
@@ -3888,13 +3546,10 @@
       clearTimeout(compileTimer);
 
       const title = (dom('studio-title').value || '').trim() || 'Jogo Sem Nome';
-      const author = canSyncCloud() && currentUser
-        ? currentUser.username
-        : ((dom('studio-author').value || '').trim() || 'Criador Anônimo');
+      const author = (dom('studio-author').value || '').trim().slice(0, 24);
       const emoji = cutChars((dom('studio-emoji').value || '').trim(), 8) || '🎮';
       const color = safeColor(dom('studio-color').value, '#4C5BFF');
       const description = (dom('studio-desc').value || '').trim().slice(0, 110);
-      if (!canSyncCloud()) storageSet(window.localStorage, AUTHOR_KEY, author);
 
       // Mantém blocos e editor sincronizados antes de validar/salvar
       let code = '';
@@ -3913,11 +3568,19 @@
         return;
       }
 
-      // Com o servidor online, publicar exige uma conta
-      if (canSyncCloud() && !currentUser) {
-        openAuth('login', 'Entre ou crie uma conta para publicar seu jogo. Seu trabalho continua aqui no estúdio!', () => handleAcabei(saveAsNew));
+      // Quem publicou: obrigatório
+      if (!author) {
+        const authorInput = dom('studio-author');
+        setTacoBot('error', 'Escreva quem fez o jogo (seu apelido) antes de apertar ACABEI.', false);
+        toast('✍️ Escreva quem fez o jogo no campo "Quem fez o jogo?"');
+        if (authorInput) {
+          authorInput.focus();
+          authorInput.classList.add('field-missing');
+          setTimeout(() => authorInput.classList.remove('field-missing'), 1800);
+        }
         return;
       }
+      storageSet(window.localStorage, AUTHOR_KEY, author);
 
       isSaving = true;
       const acabeiBtn = dom('btn-acabei');
@@ -3931,9 +3594,6 @@
 
         // Execução imediata pelo TacoBot
         const runRes = runStage(code);
-
-        // Aguarda autenticação inicial caso ainda esteja concluindo
-        await authReadyPromise;
 
         const existing = (!saveAsNew && editingGameId) ? getGameById(editingGameId) : null;
         const canUpdateExisting = Boolean(existing && existing.authorUid === currentUid && !forceSaveAsNew);
@@ -3954,54 +3614,29 @@
           renderGames();
         };
 
-        let savedLocation = 'local';
-        if (canSyncCloud()) {
-          try {
-            const data = canUpdateExisting
-              ? await api('PUT', '/api/games/' + encodeURIComponent(existing.id), payload)
-              : await api('POST', '/api/games', payload);
-            const saved = normalizeGame(data.game.id, data.game);
-            upsertInMemory(saved);
-            editingGameId = saved.id;
-            forceSaveAsNew = false;
-            savedLocation = 'cloud';
-          } catch (err) {
-            if (err && err.status === 401) {
-              setCurrentUser(null, []);
-              openAuth('login', 'Sua sessão expirou. Entre de novo para publicar.', () => handleAcabei(saveAsNew));
-            } else {
-              const why = (err && err.message) || 'erro desconhecido';
-              setTacoBot('error', 'Não foi possível salvar (' + why + '). Seu jogo continua aqui; tente de novo.', false);
-              toast('⚠️ Não foi possível salvar agora.');
-            }
-            return;
-          }
-        } else {
-          const targetId = canUpdateExisting ? existing.id : uid('game');
-          const localGame = normalizeGame(targetId, Object.assign({}, payload, {
-            author,
-            authorUid: currentUid,
-            createdByHuman: true,
-            isBot: false,
-            views: canUpdateExisting ? existing.views : 0,
-            likes: canUpdateExisting ? existing.likes : 0,
-            createdAt: canUpdateExisting ? existing.createdAt : Date.now(),
-            updatedAt: Date.now()
-          }));
-          upsertInMemory(localGame);
-          editingGameId = targetId;
-          forceSaveAsNew = false;
-          scheduleSaveLocalGames();
-        }
+        const targetId = canUpdateExisting ? existing.id : uid('game');
+        const localGame = normalizeGame(targetId, Object.assign({}, payload, {
+          author,
+          authorUid: currentUid,
+          createdByHuman: true,
+          isBot: false,
+          views: canUpdateExisting ? existing.views : 0,
+          likes: canUpdateExisting ? existing.likes : 0,
+          createdAt: canUpdateExisting ? existing.createdAt : Date.now()
+        }));
+        upsertInMemory(localGame);
+        editingGameId = targetId;
+        forceSaveAsNew = false;
+        const savedOk = saveLocalGames();
 
         updateSaveNewButton();
 
         if (!stageHasError) {
-          const where = savedLocation === 'cloud' ? 'publicado em CRIAÇÕES!' : 'salvo neste dispositivo!';
+          const where = savedOk ? 'salvo em CRIAÇÕES!' : 'aberto, mas o navegador está sem espaço para salvar.';
           setTacoBot('saved', '"' + title + '" está rodando e foi ' + where, true, runRes.elapsedMs, runRes.fromCache);
           launchConfetti();
         }
-        toast('✅ "' + title + '" executado e salvo!');
+        toast(savedOk ? '✅ "' + title + '" de ' + author + ' salvo!' : '⚠️ Sem espaço no navegador: baixe o .html para não perder o jogo.');
       } finally {
         isSaving = false;
         if (acabeiBtn) acabeiBtn.disabled = false;
@@ -4044,69 +3679,26 @@
       dom('player-stage').replaceChildren(frame);
     };
 
-    const showPlayerError = (text) => {
-      const errBar = dom('player-err');
-      errBar.textContent = text;
-      errBar.classList.remove('hidden');
-    };
-
-    const openPlayer = async (gameId) => {
+    const openPlayer = (gameId) => {
       const g = getGameById(gameId);
       if (!g) return;
       currentPlayingId = g.id;
       dom('player-code-view').classList.add('hidden');
-      dom('player-err').classList.add('hidden');
-      dom('player-code-pre').textContent = g.code || '';
+      dom('player-code-pre').textContent = g.code;
       dom('player-modal').classList.remove('hidden');
       document.body.classList.add('modal-open');
-      syncOpenPlayer();
 
-      let game = g;
-      if (!game._full) {
-        releaseFrame(playerFrameRef);
-        playerFrameRef = null;
-        dom('player-stage').replaceChildren(createEl('div', 'stage-placeholder', '⏳ Carregando jogo...'));
-        try {
-          game = await ensureFullGame(g);
-        } catch {
-          if (currentPlayingId === g.id) {
-            dom('player-stage').replaceChildren();
-            showPlayerError('⚠️ Não foi possível carregar este jogo agora. Feche e tente de novo.');
-          }
-          return;
-        }
-        if (currentPlayingId !== g.id) return; // Player foi fechado ou trocado
-        dom('player-code-pre').textContent = game.code;
-      }
-
-      if (!viewedSet.has(game.id)) {
-        viewedSet.add(game.id);
+      if (!viewedSet.has(g.id)) {
+        viewedSet.add(g.id);
         saveJsonSet(window.sessionStorage, VIEWED_SESSION_KEY, viewedSet);
-        game.views += 1;
+        g.views += 1;
         if (rebuildGameIndex()) renderGames();
-        else updateCardStats(game);
-
-        if (canSyncCloud()) {
-          api('POST', '/api/games/' + encodeURIComponent(game.id) + '/view', {}).catch(() => {});
-        } else {
-          scheduleSaveLocalGames();
-        }
+        else updateCardStats(g);
+        scheduleSaveLocalGames();
       }
 
       syncOpenPlayer();
-      mountPlayerIframe(game.code);
-    };
-
-    // Pega o jogo aberto no player com o código completo
-    const getPlayingFull = async () => {
-      const g = getGameById(currentPlayingId);
-      if (!g) return null;
-      try {
-        return await ensureFullGame(g);
-      } catch {
-        toast('⚠️ Não foi possível carregar este jogo agora.');
-        return null;
-      }
+      mountPlayerIframe(g.code);
     };
 
     const closePlayer = () => {
@@ -4173,25 +3765,6 @@
         refreshBodyLock();
       });
 
-      // Conta: entrar / criar conta / sair
-      dom('btn-account').addEventListener('click', () => {
-        if (!currentUser) {
-          openAuth('login');
-          return;
-        }
-        openConfirm({
-          title: 'Sua conta',
-          message: 'Você está conectado como "' + currentUser.username + '". Deseja sair da conta?',
-          yesText: 'Sair',
-          onYes: logout
-        });
-      });
-      document.querySelectorAll('[data-auth-tab]').forEach((b) => {
-        b.addEventListener('click', () => setAuthMode(b.dataset.authTab));
-      });
-      dom('auth-form').addEventListener('submit', submitAuth);
-      dom('btn-auth-cancel').addEventListener('click', closeAuth);
-
       // Navegação principal
       const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
       dom('brand-home').addEventListener('click', scrollTop);
@@ -4207,9 +3780,6 @@
       dom('btn-theme').addEventListener('click', () => {
         const cur = document.documentElement.getAttribute('data-theme');
         applyTheme(cur === 'dark' ? 'light' : 'dark');
-      });
-      dom('btn-reconnect').addEventListener('click', () => {
-        authReadyPromise = initServer();
       });
 
       // Delegação única na grade de jogos (alta performance)
@@ -4346,8 +3916,8 @@
       dom('player-modal').addEventListener('click', (ev) => {
         if (ev.target === dom('player-modal')) closePlayer();
       });
-      dom('btn-player-restart').addEventListener('click', async () => {
-        const g = await getPlayingFull();
+      dom('btn-player-restart').addEventListener('click', () => {
+        const g = getGameById(currentPlayingId);
         if (!g) return;
         dom('player-code-view').classList.add('hidden');
         mountPlayerIframe(g.code);
@@ -4359,75 +3929,37 @@
         const ok = copyTextFallback(dom('player-code-pre').textContent || '');
         toast(ok ? '📋 Código copiado!' : '⚠️ Não foi possível copiar.');
       });
-      dom('btn-player-remix').addEventListener('click', async () => {
-        const g = await getPlayingFull();
+      dom('btn-player-remix').addEventListener('click', () => {
+        const g = getGameById(currentPlayingId);
         if (!g) return;
         closePlayer();
         openStudio({ remixGame: g });
         toast('🧩 Remix aberto! Modifique e aperte ACABEI.');
       });
-      dom('btn-player-edit').addEventListener('click', async () => {
-        const g = await getPlayingFull();
+      dom('btn-player-edit').addEventListener('click', () => {
+        const g = getGameById(currentPlayingId);
         if (!g || g.authorUid !== currentUid) return;
         closePlayer();
         openStudio({ editGame: g });
       });
-      dom('btn-player-download').addEventListener('click', async () => {
-        const g = await getPlayingFull();
+      dom('btn-player-download').addEventListener('click', () => {
+        const g = getGameById(currentPlayingId);
         if (g) downloadGame(g);
       });
 
-      // Curtir com rollback em falha
-      dom('btn-player-like').addEventListener('click', async () => {
+      // Curtir (guardado neste aparelho)
+      dom('btn-player-like').addEventListener('click', () => {
         const g = getGameById(currentPlayingId);
-        if (!g || likingIds.has(g.id)) return;
-        if (canSyncCloud() && !currentUser) {
-          openAuth('login', 'Entre na sua conta para curtir os jogos da comunidade!');
-          return;
-        }
+        if (!g) return;
         const wasLiked = likedSet.has(g.id);
-        const delta = wasLiked ? -1 : 1;
-
-        const refreshLikeUi = (game) => {
-          syncOpenPlayer();
-          if (rebuildGameIndex()) renderGames();
-          else updateCardStats(game);
-        };
-
         if (wasLiked) likedSet.delete(g.id);
         else likedSet.add(g.id);
-        g.likes = Math.max(0, g.likes + delta);
-        refreshLikeUi(g);
-
-        if (!canSyncCloud()) {
-          saveJsonSet(window.localStorage, LIKED_KEY, likedSet);
-          scheduleSaveLocalGames();
-          return;
-        }
-
-        likingIds.add(g.id);
-        try {
-          const data = await api('POST', '/api/games/' + encodeURIComponent(g.id) + '/like', { liked: !wasLiked });
-          const cur = getGameById(g.id) || g;
-          cur.likes = Math.max(0, Number(data.likes) || 0);
-          if (data.liked) likedSet.add(g.id);
-          else likedSet.delete(g.id);
-          refreshLikeUi(cur);
-        } catch (err) {
-          // Desfaz caso o servidor recuse
-          if (wasLiked) likedSet.add(g.id);
-          else likedSet.delete(g.id);
-          g.likes = Math.max(0, g.likes - delta);
-          refreshLikeUi(g);
-          if (err && err.status === 401) {
-            setCurrentUser(null, []);
-            openAuth('login', 'Sua sessão expirou. Entre de novo para curtir.');
-          } else {
-            toast('⚠️ Não foi possível registrar sua curtida agora.');
-          }
-        } finally {
-          likingIds.delete(g.id);
-        }
+        saveJsonSet(window.localStorage, LIKED_KEY, likedSet);
+        g.likes = Math.max(0, g.likes + (wasLiked ? -1 : 1));
+        syncOpenPlayer();
+        if (rebuildGameIndex()) renderGames();
+        else updateCardStats(g);
+        scheduleSaveLocalGames();
       });
 
       // Excluir jogo (somente dono)
@@ -4438,26 +3970,13 @@
           title: 'Excluir jogo?',
           message: 'Tem certeza que deseja excluir "' + g.title + '"? Essa ação não pode ser desfeita.',
           yesText: 'Excluir',
-          onYes: async () => {
-            const removeFromList = () => {
-              games = games.filter((x) => x.id !== g.id);
-              gamesIndexDirty = true;
-              renderGames();
-              closePlayer();
-            };
-            if (!canSyncCloud()) {
-              removeFromList();
-              scheduleSaveLocalGames();
-              toast('🗑️ Jogo excluído!');
-              return;
-            }
-            try {
-              await api('DELETE', '/api/games/' + encodeURIComponent(g.id), {});
-              removeFromList();
-              toast('🗑️ Jogo excluído!');
-            } catch (err) {
-              toast('⚠️ Não foi possível excluir este jogo' + (err && err.message ? ': ' + err.message : '.'));
-            }
+          onYes: () => {
+            games = games.filter((x) => x.id !== g.id);
+            gamesIndexDirty = true;
+            saveLocalGames();
+            renderGames();
+            closePlayer();
+            toast('🗑️ Jogo excluído!');
           }
         });
       });
@@ -4474,7 +3993,6 @@
       window.addEventListener('keydown', (ev) => {
         if (ev.key !== 'Escape') return;
         if (!dom('confirm-modal').classList.contains('hidden')) closeConfirm();
-        else if (!dom('auth-modal').classList.contains('hidden')) closeAuth();
         else if (!dom('player-modal').classList.contains('hidden')) closePlayer();
         else if (!dom('studio-modal').classList.contains('hidden')) closeStudio();
       });
@@ -4514,7 +4032,6 @@
       window.addEventListener('pagehide', flushPendingSaves);
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) flushPendingSaves();
-        else refreshCloud();
       });
     };
 
@@ -4527,11 +4044,10 @@
       renderBlocks();
       bindEvents();
 
-      // Mostra "carregando" enquanto conversa com o servidor
-      isLoading = window.location.protocol !== 'file:';
+      // Carrega os jogos guardados neste aparelho
+      games = loadLocalGames();
+      gamesIndexDirty = true;
       renderGames();
-
-      authReadyPromise = initServer();
     };
 
     boot();
