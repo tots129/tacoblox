@@ -1,0 +1,19 @@
+# Configuração do Render (Blueprint).
+# No Render: New -> Blueprint -> escolha este repositório.
+# Ele só vai pedir para você colar a DATABASE_URL do Neon.
+services:
+  - type: web
+    name: tacoblox
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
