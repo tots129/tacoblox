@@ -1,0 +1,4540 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TACOBLOX</title>
+  <meta name="description" content="TACOBLOX: plataforma estilo Scratch de HTML para criar, testar com TacoBot e compartilhar jogos feitos por pessoas reais.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS (TEMA CLARO / ESCURO)
+       ===================================================================== */
+    :root {
+      --bg: #F3F6FF;
+      --bg-grad: radial-gradient(circle at 12% 10%, rgba(76, 91, 255, 0.14), transparent 36%),
+                 radial-gradient(circle at 88% 8%, rgba(255, 183, 3, 0.18), transparent 34%),
+                 radial-gradient(circle at 50% 100%, rgba(15, 189, 140, 0.12), transparent 40%);
+      --card: #FFFFFF;
+      --card-soft: #F8FAFF;
+      --card-border: #DDE4F5;
+      --text: #161C34;
+      --text-muted: #5A6482;
+      --primary: #4C5BFF;
+      --primary-dark: #3340D4;
+      --accent: #FF6B35;
+      --accent-dark: #D94E1B;
+      --success: #0FBD8C;
+      --success-dark: #0A966E;
+      --yellow: #FFB703;
+      --yellow-dark: #C98F00;
+      --danger: #EF4444;
+      --danger-dark: #C81E1E;
+      --code-bg: #111827;
+      --code-text: #E5E7EB;
+      --overlay: rgba(15, 23, 42, 0.62);
+      --shadow-sm: 0 4px 12px rgba(22, 28, 52, 0.08);
+      --shadow-md: 0 12px 30px rgba(22, 28, 52, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 15px;
+      --font-display: 'Fredoka', 'Nunito', ui-rounded, system-ui, -apple-system, sans-serif;
+      --font-body: 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0D1224;
+      --bg-grad: radial-gradient(circle at 12% 10%, rgba(76, 91, 255, 0.22), transparent 38%),
+                 radial-gradient(circle at 88% 8%, rgba(255, 107, 53, 0.16), transparent 34%),
+                 radial-gradient(circle at 50% 100%, rgba(15, 189, 140, 0.14), transparent 42%);
+      --card: #161E38;
+      --card-soft: #1C2647;
+      --card-border: #2B3863;
+      --text: #F1F5FF;
+      --text-muted: #9BA7C8;
+      --overlay: rgba(3, 7, 18, 0.76);
+      --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      /* "clip" corta o excesso lateral sem quebrar o cabeçalho fixo (sticky) */
+      overflow-x: clip;
+      font-family: var(--font-body);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       2. BOTÕES E CONTROLES GLOBAIS
+       ===================================================================== */
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .btn, .btn-ui {
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 10px 16px;
+      min-height: 42px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, filter 0.12s ease, background-color 0.12s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:active, .btn-ui:active {
+      transform: translateY(2px);
+    }
+
+    .btn:disabled, .btn-ui:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #6372FF 0%, var(--primary) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: linear-gradient(180deg, #FF8354 0%, var(--accent) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--accent-dark);
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #16D69F 0%, var(--success) 100%);
+      color: #052D22;
+      box-shadow: 0 4px 0 var(--success-dark);
+    }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #FFD043 0%, var(--yellow) 100%);
+      color: #2B1F00;
+      box-shadow: 0 4px 0 var(--yellow-dark);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #F86464 0%, var(--danger) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--danger-dark);
+    }
+
+    .btn-ui {
+      background: var(--card-soft);
+      border-color: var(--card-border);
+      color: var(--text);
+      box-shadow: 0 2px 0 var(--card-border);
+    }
+
+    .btn-ui:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-icon {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 14px;
+      font-size: 1.25rem;
+    }
+
+    /* =====================================================================
+       3. CABEÇALHO E PÁGINA INICIAL
+       ===================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: 2px solid var(--card-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FF6B35 0%, #FFB703 100%);
+      box-shadow: 0 4px 0 #C94916;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .count-badge {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 2px solid var(--card-border);
+      background: var(--card-soft);
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--yellow);
+      flex-shrink: 0;
+    }
+
+    .status-pill.cloud .status-dot { background: var(--success); }
+    .status-pill.local .status-dot { background: var(--primary); }
+    .status-pill.offline .status-dot { background: var(--danger); }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(125deg, #4C5BFF 0%, #6D4CFF 55%, #FF6B35 100%);
+      color: #FFFFFF;
+      border-radius: 26px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hero h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 3.2vw, 2.05rem);
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 620px;
+      font-size: 0.98rem;
+      opacity: 0.95;
+      font-weight: 600;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-chip {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 99px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+    }
+
+    .section-count {
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 210px;
+      flex: 0 1 280px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 42px;
+      border-radius: 14px;
+      border: 2px solid var(--card-border);
+      background: var(--card);
+      padding: 8px 12px 8px 36px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-ico {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 14px;
+      border: 2px solid var(--card-border);
+    }
+
+    .filter-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* =====================================================================
+       4. GRADE DE JOGOS (CRIAÇÕES)
+       ===================================================================== */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      touch-action: manipulation;
+      content-visibility: auto;
+      contain: layout style paint;
+      contain-intrinsic-size: 0 300px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .game-card:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .game-card.rank-1 {
+      grid-column: span 2;
+      border: 3px solid var(--yellow);
+      box-shadow: 0 8px 20px rgba(255, 183, 3, 0.24);
+      contain-intrinsic-size: 0 340px;
+    }
+
+    .game-card.rank-2,
+    .game-card.rank-3 {
+      border-color: #FF8B5E;
+    }
+
+    .card-thumb {
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-card.rank-1 .card-thumb {
+      height: 185px;
+    }
+
+    .card-emoji {
+      font-size: 4rem;
+      text-shadow: 0 5px 10px rgba(0, 0, 0, 0.32);
+      user-select: none;
+    }
+
+    .game-card.rank-1 .card-emoji {
+      font-size: 5rem;
+    }
+
+    .rank-ribbon {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #1A1A1A;
+      background: var(--yellow);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .rank-ribbon.r2,
+    .rank-ribbon.r3 {
+      background: #FF6B35;
+      color: #FFFFFF;
+    }
+
+    .blocks-chip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+    }
+
+    .card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.4em;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .card-author {
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 2px dashed var(--card-border);
+      border-radius: 24px;
+      padding: 40px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-ico {
+      font-size: 3.1rem;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      color: var(--text-muted);
+      max-width: 460px;
+      font-weight: 600;
+    }
+
+    .load-more-wrap {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
+    /* =====================================================================
+       5. MODAIS (BOAS-VINDAS, CONFIRMAÇÃO, PLAYER, ESTÚDIO)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--overlay);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 3px solid var(--card-border);
+      border-radius: 26px;
+      padding: 26px 24px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      margin: 0 auto;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 2px solid var(--yellow);
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .welcome-msg {
+      background: linear-gradient(135deg, #FF6B35 0%, #FFB703 100%);
+      color: #1A1200;
+      border-radius: 18px;
+      padding: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 4vw, 1.6rem);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      box-shadow: 0 5px 0 #C44A18;
+    }
+
+    .privacy-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: var(--card-soft);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    /* ESTÚDIO FULLSCREEN */
+    .studio-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .studio-topbar {
+      background: var(--card);
+      border-bottom: 2px solid var(--card-border);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .studio-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .studio-title-group h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+    }
+
+    .studio-meta-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 72px 62px 1.4fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 38px;
+      border-radius: 11px;
+      border: 2px solid var(--card-border);
+      background: var(--card-soft);
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--primary);
+    }
+
+    .field-color {
+      width: 100%;
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid var(--card-border);
+      background: var(--card-soft);
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .studio-modebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--card-soft);
+      border-bottom: 2px solid var(--card-border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--card-border);
+      background: var(--card);
+      color: var(--text-muted);
+      border-radius: 11px;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .mobile-tabs {
+      display: none;
+    }
+
+    .studio-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    /* COLUNA 1: PALETA DE BLOCOS */
+    .studio-palette {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px;
+      overflow-y: auto;
+      contain: layout style;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-header {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .palette-block {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 10px;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.84rem;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.08s ease;
+    }
+
+    .palette-block:active {
+      transform: translateY(2px);
+    }
+
+    /* COLUNA 2: ÁREA DE BLOCOS / CÓDIGO HTML */
+    .studio-center {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .pane-head {
+      padding: 8px 12px;
+      background: var(--card-soft);
+      border-bottom: 2px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 0.86rem;
+      flex-wrap: wrap;
+    }
+
+    .pane-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .size-pill {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .size-pill.warn { color: #B45309; border-color: var(--yellow); }
+    .size-pill.full { color: var(--danger); border-color: var(--danger); }
+
+    .blocks-canvas {
+      flex: 1;
+      overflow-y: auto;
+      contain: layout style;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .blocks-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 20px;
+      font-weight: 700;
+    }
+
+    .scratch-block {
+      border-radius: 14px;
+      color: #FFFFFF;
+      padding: 9px 10px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .scratch-block.dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+    }
+
+    .scratch-block.drag-over {
+      outline: 3px dashed var(--yellow);
+      outline-offset: 2px;
+    }
+
+    .blk-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .blk-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      min-width: 0;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      font-size: 0.9rem;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .blk-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .blk-btn {
+      border: none;
+      background: rgba(0, 0, 0, 0.24);
+      color: #FFFFFF;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .blk-btn:hover {
+      background: rgba(0, 0, 0, 0.42);
+    }
+
+    .blk-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .blk-fields {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .blk-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .blk-input, .blk-select {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #161C34;
+      font-size: 0.82rem;
+      font-weight: 800;
+      min-width: 60px;
+      max-width: 220px;
+    }
+
+    .blk-input.wide {
+      width: 190px;
+    }
+
+    .blk-color {
+      width: 34px;
+      height: 28px;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 7px;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .manual-banner {
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border-bottom: 2px solid #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .html-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 160px;
+      border: none;
+      outline: none;
+      resize: none;
+      contain: layout style;
+      padding: 12px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+
+    /* COLUNA 3: PALCO & TACOBOT */
+    .studio-stage {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-acabei {
+      flex: 1;
+      min-width: 120px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
+
+    .tacobot-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--card-soft);
+      border: 2px solid var(--card-border);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tacobot-box.ok {
+      border-color: var(--success);
+      background: rgba(15, 189, 140, 0.12);
+    }
+
+    .tacobot-box.running {
+      border-color: var(--primary);
+      background: rgba(76, 91, 255, 0.12);
+    }
+
+    .tacobot-box.error {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .tacobot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FFB703 0%, #FF6B35 100%);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .tacobot-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tacobot-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tacobot-status {
+      font-weight: 900;
+      font-size: 0.86rem;
+    }
+
+    .tacobot-time {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--success-dark);
+    }
+
+    .tacobot-msg {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      min-height: 220px;
+      border-radius: 14px;
+      border: 2px solid var(--card-border);
+      background: #FFFFFF;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      contain: layout style paint;
+    }
+
+    .stage-wrap.running-flash {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(15, 189, 140, 0.25);
+    }
+
+    .stage-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #FFFFFF;
+      display: block;
+    }
+
+    .stage-placeholder {
+      margin: auto;
+      text-align: center;
+      color: #5A6482;
+      padding: 20px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* PLAYER MODAL */
+    .player-card {
+      width: 100%;
+      max-width: 1020px;
+      height: min(90vh, 780px);
+      background: var(--card);
+      border: 3px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .player-head {
+      padding: 12px 16px;
+      background: var(--card-soft);
+      border-bottom: 2px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .player-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-emoji {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .player-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-title-row h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+    }
+
+    .player-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .player-err {
+      padding: 8px 14px;
+      background: rgba(239, 68, 68, 0.14);
+      border-bottom: 2px solid var(--danger);
+      color: var(--danger-dark);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    html[data-theme="dark"] .player-err {
+      color: #FCA5A5;
+    }
+
+    .player-stage {
+      flex: 1;
+      min-height: 220px;
+      background: #FFFFFF;
+      position: relative;
+      contain: layout style paint;
+    }
+
+    .player-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .player-code-view {
+      max-height: 44%;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-top: 2px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .player-code-head {
+      padding: 6px 12px;
+      background: #1F2937;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .player-code-pre {
+      margin: 0;
+      padding: 12px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .player-actions {
+      padding: 10px 14px;
+      background: var(--card-soft);
+      border-top: 2px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* CONFETE & TOAST */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 210;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-md);
+      max-width: min(92vw, 460px);
+      text-align: center;
+    }
+
+    /* CONTAS (LOGIN / CADASTRO) */
+    .auth-card {
+      text-align: left;
+      max-width: 420px;
+    }
+    .auth-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      text-align: center;
+    }
+    .auth-tabs {
+      justify-content: center;
+    }
+    .auth-label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    .auth-error {
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 2px solid var(--danger);
+      color: var(--danger-dark);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+    html[data-theme="dark"] .auth-error {
+      color: #FCA5A5;
+    }
+    .auth-small {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .field-input:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    /* =====================================================================
+       6. RESPONSIVIDADE (TABLET & MOBILE)
+       ===================================================================== */
+    @media (max-width: 1024px) {
+      .studio-meta-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .desktop-modes {
+        display: none;
+      }
+
+      .mobile-tabs {
+        display: inline-flex;
+      }
+
+      .studio-grid {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+
+      .studio-grid[data-mtab="blocks"] #code-pane,
+      .studio-grid[data-mtab="blocks"] #stage-pane {
+        display: none;
+      }
+
+      .studio-grid[data-mtab="blocks"] #palette-pane {
+        max-height: 220px;
+      }
+
+      .studio-grid[data-mtab="code"] #palette-pane,
+      .studio-grid[data-mtab="code"] #blocks-pane,
+      .studio-grid[data-mtab="code"] #stage-pane {
+        display: none;
+      }
+
+      .studio-grid[data-mtab="code"] #code-pane {
+        display: flex !important;
+      }
+
+      .studio-grid[data-mtab="stage"] #palette-pane,
+      .studio-grid[data-mtab="stage"] .studio-center {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .game-card.rank-1 {
+        grid-column: span 1;
+      }
+
+      .nav-inner {
+        padding: 10px 12px;
+      }
+
+      .hero {
+        padding: 18px 16px;
+      }
+
+      .studio-meta-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .player-card {
+        height: 94vh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Canvas de confete (alocado somente durante a animação) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast de notificações -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Início TACOBLOX">
+        <div class="brand-logo" aria-hidden="true">🌮</div>
+        <div class="brand-text">
+          <h1>TACOBLOX</h1>
+          <span class="brand-tag">Scratch de HTML</span>
+        </div>
+      </div>
+
+      <nav class="nav-actions" aria-label="Ações principais">
+        <div class="status-pill local" id="conn-pill" title="Status de sincronização">
+          <span class="status-dot"></span>
+          <span id="conn-label">Modo local</span>
+        </div>
+        <button type="button" class="btn-ui hidden" id="btn-reconnect">🔄 Reconectar</button>
+        <button type="button" class="btn-ui hidden" id="btn-account" title="Sua conta">👤 Entrar</button>
+        <button type="button" class="btn btn-primary" id="btn-criasoes">
+          🏆 CRIAÇÕES <span class="count-badge" id="nav-count">0</span>
+        </button>
+        <button type="button" class="btn-ui btn-icon" id="btn-theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro ou escuro">🌙</button>
+        <button type="button" class="btn btn-accent btn-icon" id="btn-new-game" title="Criar novo jogo (+)" aria-label="Criar novo jogo">+</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h2>Crie e jogue minigames em HTML!</h2>
+        <p>Use blocos coloridos estilo Scratch ou cole seu código HTML. Aperte <strong>ACABEI</strong> e o <strong>TacoBot</strong> executa na hora e publica na comunidade!</p>
+        <div class="hero-badges">
+          <span class="hero-chip">🧩 Blocos encaixáveis</span>
+          <span class="hero-chip">🤖 TacoBot Executor</span>
+          <span class="hero-chip">👥 Só jogos de pessoas reais</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-yellow" id="btn-hero-create">➕ Criar jogo agora</button>
+    </section>
+
+    <section id="criasoes-section">
+      <div class="toolbar">
+        <h2 class="section-title">
+          🏆 CRIAÇÕES
+          <span class="section-count" id="section-count">0</span>
+        </h2>
+
+        <div class="toolbar-controls">
+          <div class="search-box">
+            <span class="search-ico" aria-hidden="true">🔎</span>
+            <input type="search" id="search-input" class="search-input" placeholder="Buscar jogo ou criador...">
+          </div>
+          <div class="filter-pills" role="tablist" aria-label="Filtros">
+            <button type="button" class="filter-pill active" data-filter="all">Todos</button>
+            <button type="button" class="filter-pill" data-filter="mine">Meus jogos</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="games-grid" class="games-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Modal Inicial Obrigatório -->
+  <div id="welcome-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-heading">
+    <div class="modal-card">
+      <span class="welcome-badge">⚠️ Aviso Importante</span>
+      <div id="welcome-heading" class="welcome-msg">SÓ EXECUTAMOS CÓDIGOS EM HTML</div>
+      <p style="margin:0;color:var(--text-muted);font-weight:700;">
+        No TACOBLOX você monta jogos com blocos tipo Scratch ou cola código HTML puro. O <strong>TacoBot</strong> roda seu jogo em ambiente isolado e publica em <strong>CRIAÇÕES</strong>!
+      </p>
+      <p class="privacy-note">🔒 Dica de segurança: crie sua conta com um apelido. Não use seu nome completo nem telefone, e não repita a senha que você usa em outros sites.</p>
+      <button type="button" class="btn btn-accent" id="btn-enter-site" style="font-size:1.05rem;padding:12px 20px;">🚀 Entrar no Tacoblox</button>
+    </div>
+  </div>
+
+  <!-- Estúdio Scratch de HTML -->
+  <div id="studio-modal" class="studio-modal hidden" role="dialog" aria-modal="true" aria-label="Estúdio TACOBLOX">
+    <div class="studio-topbar">
+      <div class="studio-top-row">
+        <div class="studio-title-group">
+          <span style="font-size:1.35rem;" aria-hidden="true">🧩</span>
+          <h2 id="studio-heading">Novo Jogo TACOBLOX</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-ui hidden" id="btn-save-new">✨ Publicar como novo</button>
+          <button type="button" class="btn-ui" id="btn-studio-close">✕ Fechar</button>
+        </div>
+      </div>
+
+      <div class="studio-meta-row">
+        <input type="text" id="studio-title" class="field-input" maxlength="50" placeholder="Nome do jogo (ex: Caça Taco)">
+        <input type="text" id="studio-author" class="field-input" maxlength="24" placeholder="Seu apelido" title="Nome que aparece no card do jogo">
+        <input type="text" id="studio-emoji" class="field-input" maxlength="16" value="🎮" placeholder="Emoji" title="Emoji do card" style="text-align:center;font-size:1.15rem;">
+        <input type="color" id="studio-color" class="field-color" value="#4C5BFF" title="Cor de destaque do card">
+        <input type="text" id="studio-desc" class="field-input" maxlength="110" placeholder="Descrição curtinha (opcional)">
+      </div>
+    </div>
+
+    <div class="studio-modebar">
+      <div class="tab-group desktop-modes" role="tablist" aria-label="Modo do editor">
+        <button type="button" class="tab-btn active" data-mode="blocks">🧩 Blocos</button>
+        <button type="button" class="tab-btn" data-mode="code">&lt;/&gt; HTML</button>
+        <button type="button" class="tab-btn" data-mode="split">◫ Dividido</button>
+      </div>
+      <div class="tab-group mobile-tabs" role="tablist" aria-label="Abas no celular">
+        <button type="button" class="tab-btn active" data-mtab="blocks">🧩 Blocos</button>
+        <button type="button" class="tab-btn" data-mtab="code">&lt;/&gt; Código</button>
+        <button type="button" class="tab-btn" data-mtab="stage">▶️ Palco</button>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-muted);font-weight:800;">
+        💡 Arraste pela alça <strong>⋮⋮</strong> para reordenar os blocos
+      </div>
+    </div>
+
+    <div class="studio-grid" id="studio-grid" data-mtab="blocks">
+      <!-- Coluna 1: Paleta -->
+      <aside class="studio-palette" id="palette-pane" aria-label="Paleta de blocos"></aside>
+
+      <!-- Coluna 2: Blocos & Código -->
+      <section class="studio-center">
+        <div class="pane" id="blocks-pane">
+          <div class="pane-head">
+            <span>🧩 Área de Blocos (<span id="blocks-count">0</span>)</span>
+            <button type="button" class="btn-ui" id="btn-clear-blocks" style="min-height:32px;padding:4px 10px;font-size:0.8rem;">🗑️ Limpar</button>
+          </div>
+          <div class="blocks-canvas" id="blocks-canvas"></div>
+        </div>
+
+        <div class="pane hidden" id="code-pane">
+          <div class="pane-head">
+            <span>&lt;/&gt; Código HTML</span>
+            <div class="pane-head-actions">
+              <span class="size-pill" id="code-size-pill" title="Memória usada neste jogo">0 / 878 KB</span>
+              <button type="button" class="btn-ui" id="btn-regen-code" style="min-height:32px;padding:4px 10px;font-size:0.8rem;">🔁 Regerar dos blocos</button>
+            </div>
+          </div>
+          <div class="manual-banner hidden" id="manual-banner">
+            <span>✏️ Modo HTML manual ativo — os blocos não vão sobrescrever seu código.</span>
+            <button type="button" class="btn-ui" id="btn-manual-regen" style="min-height:28px;padding:2px 9px;font-size:0.76rem;">Usar blocos</button>
+          </div>
+          <textarea id="html-editor" class="html-editor" spellcheck="false" placeholder="Cole seu código HTML completo aqui ou monte com os blocos ao lado!"></textarea>
+        </div>
+      </section>
+
+      <!-- Coluna 3: Palco & TacoBot -->
+      <section class="studio-stage" id="stage-pane">
+        <div class="stage-controls">
+          <button type="button" class="btn btn-primary" id="btn-test">▶ Testar</button>
+          <button type="button" class="btn-ui" id="btn-stop">⏹ Parar</button>
+          <button type="button" class="btn btn-success btn-acabei" id="btn-acabei">✅ ACABEI</button>
+        </div>
+
+        <div class="tacobot-box" id="tacobot-box">
+          <div class="tacobot-avatar" aria-hidden="true">🤖</div>
+          <div class="tacobot-info">
+            <div class="tacobot-head">
+              <span class="tacobot-status" id="tacobot-status">TacoBot Pronto</span>
+              <span class="tacobot-time hidden" id="tacobot-time">0ms</span>
+            </div>
+            <p class="tacobot-msg" id="tacobot-msg">Monte blocos ou cole HTML e aperte ACABEI!</p>
+          </div>
+        </div>
+
+        <div class="stage-wrap" id="stage-wrap">
+          <div class="stage-placeholder">
+            <div style="font-size:2.4rem;">🎮</div>
+            <div>Seu jogo aparece aqui ao vivo!</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Player Modal -->
+  <div id="player-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Executando jogo">
+    <div class="player-card">
+      <div class="player-head">
+        <div class="player-meta">
+          <span class="player-emoji" id="player-emoji">🎮</span>
+          <div>
+            <div class="player-title-row">
+              <h3 id="player-title">Jogo</h3>
+              <span class="status-pill" id="player-rank">#1</span>
+            </div>
+            <div class="player-sub" id="player-sub">por Criador • 👁️ 0 • ❤️ 0</div>
+          </div>
+        </div>
+        <button type="button" class="btn-ui" id="btn-player-close">✕ Fechar</button>
+      </div>
+
+      <div class="player-err hidden" id="player-err"></div>
+      <div class="player-stage" id="player-stage"></div>
+
+      <div class="player-code-view hidden" id="player-code-view">
+        <div class="player-code-head">
+          <span>&lt;/&gt; Código fonte HTML</span>
+          <button type="button" class="btn-ui" id="btn-copy-code" style="min-height:28px;padding:3px 10px;font-size:0.76rem;">📋 Copiar</button>
+        </div>
+        <pre class="player-code-pre" id="player-code-pre"></pre>
+      </div>
+
+      <div class="player-actions">
+        <div class="player-actions-group">
+          <button type="button" class="btn btn-accent" id="btn-player-like">🤍 Curtir (0)</button>
+          <button type="button" class="btn-ui" id="btn-player-restart">↻ Reiniciar</button>
+          <button type="button" class="btn-ui" id="btn-player-inside">👀 Ver por dentro</button>
+          <button type="button" class="btn-ui" id="btn-player-remix">🧩 Remixar</button>
+        </div>
+        <div class="player-actions-group">
+          <button type="button" class="btn-ui hidden" id="btn-player-edit">✏️ Editar</button>
+          <button type="button" class="btn-ui" id="btn-player-download">⬇️ .html</button>
+          <button type="button" class="btn btn-danger hidden" id="btn-player-delete">🗑️ Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Conta (entrar / criar conta) -->
+  <div id="auth-modal" class="modal-backdrop hidden" style="z-index:140;" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <form class="modal-card auth-card" id="auth-form" novalidate>
+      <h3 id="auth-title">Entrar no TACOBLOX</h3>
+      <div class="tab-group auth-tabs" role="tablist" aria-label="Tipo de acesso">
+        <button type="button" class="tab-btn active" data-auth-tab="login">Entrar</button>
+        <button type="button" class="tab-btn" data-auth-tab="register">Criar conta</button>
+      </div>
+      <p class="privacy-note hidden" id="auth-hint"></p>
+      <label class="auth-label">Nome de usuário
+        <input type="text" id="auth-username" class="field-input" autocomplete="username" maxlength="20" placeholder="ex: taco_mestre" required>
+      </label>
+      <label class="auth-label">Senha
+        <input type="password" id="auth-password" class="field-input" autocomplete="current-password" maxlength="72" required>
+      </label>
+      <label class="auth-label hidden" id="auth-confirm-wrap">Confirmar senha
+        <input type="password" id="auth-password2" class="field-input" autocomplete="new-password" maxlength="72">
+      </label>
+      <p class="auth-small" id="auth-rules">Usuário: 3 a 20 caracteres (letras, números, _ . -). Senha: no mínimo 6 caracteres.</p>
+      <p class="auth-error hidden" id="auth-error" role="alert"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-ui" id="btn-auth-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="btn-auth-submit">Entrar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal de Confirmação (substitui confirm/alert) -->
+  <div id="confirm-modal" class="modal-backdrop hidden" style="z-index:150;" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card" style="max-width:400px;">
+      <h3 id="confirm-title" style="margin:0;font-family:var(--font-display);font-size:1.3rem;">Confirmar</h3>
+      <p id="confirm-msg" style="margin:0;color:var(--text-muted);font-weight:700;"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-ui" id="btn-confirm-no">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-yes">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. UTILITÁRIOS SEGUROS, TAGS DINÂMICAS E CACHE LRU
+    // =========================================================================
+    const LT = '\x3C';
+    const GT = '\x3E';
+
+    // Monta tags dinamicamente para evitar colisão com wrappers de preview
+    const HTML_TAGS = {
+      doctype: LT + '!DOCTYPE html' + GT,
+      htmlOpen: LT + 'html lang="pt-BR"' + GT,
+      htmlClose: LT + '/html' + GT,
+      headOpen: LT + 'head' + GT,
+      headClose: LT + '/head' + GT,
+      bodyOpen: LT + 'body' + GT,
+      bodyClose: LT + '/body' + GT,
+      styleOpen: LT + 'style' + GT,
+      styleClose: LT + '/style' + GT,
+      scriptOpen: LT + 'script' + GT,
+      scriptClose: LT + '/script' + GT,
+      metaCharset: LT + 'meta charset="UTF-8"' + GT,
+      metaViewport: LT + 'meta name="viewport" content="width=device-width, initial-scale=1.0"' + GT
+    };
+
+    // Regexes pré-compiladas (sem flag 'g' nas usadas com .test()/.exec())
+    const RE_HTML_COMMENT = new RegExp(LT + '!--[\\s\\S]*?--' + GT, 'g');
+    const RE_ANY_DOCTYPE = new RegExp(LT + '!doctype[^>]*' + GT, 'gi');
+    const RE_DOCTYPE = new RegExp('^' + LT + '!doctype\\b', 'i');
+    const RE_HTML_TAG = new RegExp(LT + '[a-z][a-z0-9-]*(?:\\s[^>]*?)?\\/?>', 'i');
+    const RE_HEAD_OPEN = new RegExp(LT + 'head(?:\\s[^>]*)?' + GT, 'i');
+    const RE_HEAD_CLOSE = new RegExp(LT + '\\/head\\s*' + GT, 'i');
+    const RE_BODY_OPEN = new RegExp(LT + 'body(?:\\s[^>]*)?' + GT, 'i');
+    const RE_HTML_OPEN = new RegExp(LT + 'html(?:\\s[^>]*)?' + GT, 'i');
+    const RE_END_SCRIPT = new RegExp(LT + '/script', 'gi');
+    const RE_OPEN_COMMENT = new RegExp(LT + '!--', 'g');
+    const RE_LINE_SEP = /\u2028/g;
+    const RE_PARA_SEP = /\u2029/g;
+    const RE_HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+    const FAST_SCAN_LIMIT = 16384;
+    const FAST_INJECT_LIMIT = 4096;
+    const utf8Encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+
+    // Mede o tamanho real em bytes UTF-8 (emojis e acentos ocupam mais de 1 byte)
+    const getByteSize = (str) => {
+      const s = String(str || '');
+      return utf8Encoder ? utf8Encoder.encode(s).length : s.length;
+    };
+
+    // Corta texto por caracteres visíveis sem quebrar emojis ao meio
+    const cutChars = (str, max) => Array.from(String(str || '')).slice(0, max).join('');
+
+    // Cache LRU com teto de entradas e peso total para evitar vazamento de RAM
+    const createLruCache = (maxEntries, maxWeight) => {
+      const map = new Map();
+      let totalWeight = 0;
+      return {
+        get: (k) => {
+          if (!map.has(k)) return undefined;
+          const entry = map.get(k);
+          map.delete(k);
+          map.set(k, entry);
+          return entry.val;
+        },
+        set: (k, val, weight = 1) => {
+          if (map.has(k)) {
+            totalWeight -= map.get(k).w;
+            map.delete(k);
+          }
+          map.set(k, { val, w: weight });
+          totalWeight += weight;
+          while (map.size > maxEntries || (maxWeight > 0 && totalWeight > maxWeight && map.size > 1)) {
+            const oldestKey = map.keys().next().value;
+            totalWeight -= map.get(oldestKey).w;
+            map.delete(oldestKey);
+          }
+        },
+        clear: () => {
+          map.clear();
+          totalWeight = 0;
+        }
+      };
+    };
+
+    // Libera memória interna de iframes antes de substituí-los ou fechá-los
+    const releaseFrame = (frame) => {
+      if (!frame) return;
+      try {
+        frame.srcdoc = '';
+        if (frame.parentNode) frame.parentNode.removeChild(frame);
+      } catch {
+        // Ignora caso já tenha sido desconectado do DOM
+      }
+    };
+
+    // Carrega fontes do Google de forma assíncrona (não bloqueante)
+    const loadFontsAsync = () => {
+      try {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Nunito:wght@600;700;800;900&display=swap';
+        document.head.appendChild(link);
+      } catch {
+        // Segue usando fontes de sistema sem erros
+      }
+    };
+
+    // Helpers seguros de DOM e armazenamento
+    const domCache = new Map();
+    const dom = (id) => {
+      let el = domCache.get(id);
+      if (!el || !el.isConnected) {
+        el = document.getElementById(id);
+        if (el) domCache.set(id, el);
+      }
+      return el;
+    };
+
+    const createEl = (tag, className, text) => {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = String(text);
+      return el;
+    };
+
+    const storageGet = (store, key) => {
+      try { return store ? store.getItem(key) : null; } catch { return null; }
+    };
+
+    const storageSet = (store, key, val) => {
+      try { if (store) store.setItem(key, val); } catch { /* Ambiente sem storage */ }
+    };
+
+    const loadJsonSet = (store, key) => {
+      try {
+        const raw = storageGet(store, key);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    };
+
+    const saveJsonSet = (store, key, setObj) => {
+      try { storageSet(store, key, JSON.stringify(Array.from(setObj))); } catch { /* Ignora */ }
+    };
+
+    const escapeHtml = (str) => String(str === undefined || str === null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const safeColor = (val, fallback) => {
+      const s = String(val || '').trim();
+      return RE_HEX_COLOR.test(s) ? s : (fallback || '#4C5BFF');
+    };
+
+    const safeJsStr = (val) => JSON.stringify(String(val === undefined || val === null ? '' : val))
+      .replace(RE_END_SCRIPT, LT + '\\/script')
+      .replace(RE_LINE_SEP, '\\u2028')
+      .replace(RE_PARA_SEP, '\\u2029')
+      .replace(RE_OPEN_COMMENT, LT + '\\!--');
+
+    const cloneObj = (obj) => {
+      try { return JSON.parse(JSON.stringify(obj || {})); } catch { return {}; }
+    };
+
+    let uidSeq = 0;
+    const uid = (prefix) => {
+      uidSeq += 1;
+      return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + uidSeq.toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    };
+
+    const getErrorCode = (err) => String((err && err.code) || '').toLowerCase();
+
+    let toastTimer = null;
+    const toast = (message) => {
+      const el = dom('toast');
+      if (!el) return;
+      el.textContent = String(message || '');
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    };
+
+    const copyTextFallback = (text) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = String(text || '');
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
+    };
+
+    // =========================================================================
+    // 2. CONFETE (ALOCA CANVAS SOB DEMANDA)
+    // =========================================================================
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+    let confettiList = [];
+    let confettiRaf = null;
+    let confettiLastTime = 0;
+    let confettiNeedsResize = true;
+
+    const resizeConfetti = () => {
+      if (!confettiCanvas) return;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      confettiNeedsResize = false;
+    };
+
+    window.addEventListener('resize', () => {
+      confettiNeedsResize = true;
+      if (confettiRaf) resizeConfetti();
+    }, { passive: true });
+
+    const stepConfetti = (now) => {
+      if (!confettiCtx || !confettiCanvas) {
+        confettiRaf = null;
+        return;
+      }
+      const dt = confettiLastTime ? Math.min(2.5, (now - confettiLastTime) / 16.667) : 1;
+      confettiLastTime = now;
+
+      const w = confettiCanvas.width;
+      const h = confettiCanvas.height;
+      confettiCtx.setTransform(1, 0, 0, 1, 0, 0);
+      confettiCtx.clearRect(0, 0, w, h);
+
+      let write = 0;
+      for (let i = 0; i < confettiList.length; i++) {
+        const p = confettiList[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 0.22 * dt;
+        p.rot += p.vr * dt;
+        p.life -= dt;
+        if (p.life > 0 && p.y < h + 30) {
+          const c = Math.cos(p.rot);
+          const s = Math.sin(p.rot);
+          confettiCtx.setTransform(c, s, -s, c, p.x, p.y);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size * 0.5, -p.size * 0.25, p.size, p.size * 0.6);
+          confettiList[write++] = p;
+        }
+      }
+      confettiList.length = write;
+
+      if (write > 0) {
+        confettiRaf = requestAnimationFrame(stepConfetti);
+      } else {
+        confettiLastTime = 0;
+        confettiCanvas.width = 0;
+        confettiCanvas.height = 0;
+        confettiNeedsResize = true;
+        confettiRaf = null;
+      }
+    };
+
+    const launchConfetti = () => {
+      if (!confettiCanvas || !confettiCtx) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (confettiNeedsResize || confettiCanvas.width === 0) resizeConfetti();
+
+      const colors = ['#FFB703', '#FF6B35', '#0FBD8C', '#4C5BFF', '#FF4D8D', '#8B5CF6'];
+      const w = confettiCanvas.width;
+      const room = Math.max(0, 110 - confettiList.length);
+      const qty = Math.min(55, room);
+      for (let i = 0; i < qty; i++) {
+        confettiList.push({
+          x: Math.random() * w,
+          y: -15 - Math.random() * 60,
+          vx: (Math.random() - 0.5) * 6,
+          vy: 2 + Math.random() * 4.5,
+          size: 7 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          life: 90 + Math.floor(Math.random() * 50)
+        });
+      }
+      if (!confettiRaf && confettiList.length > 0) {
+        confettiLastTime = 0;
+        confettiRaf = requestAnimationFrame(stepConfetti);
+      }
+    };
+
+    // =========================================================================
+    // 3. CONSTANTES E ESTADO GLOBAL (ZERO JOGOS DE BOTS)
+    // =========================================================================
+    const THEME_KEY = 'tacoblox_theme_v3';
+    const AUTHOR_KEY = 'tacoblox_author_v3';
+    const LOCAL_UID_KEY = 'tacoblox_local_uid_v3';
+    const LOCAL_GAMES_KEY = 'tacoblox_local_games_v3';
+    const LIKED_KEY = 'tacoblox_liked_v3';
+    const VIEWED_SESSION_KEY = 'tacoblox_viewed_session_v3';
+    const MAX_CODE_BYTES = 900000;
+    const MAX_CODE_KB = Math.floor(MAX_CODE_BYTES / 1024);
+    const RENDER_BATCH_SIZE = 24;
+
+    const likedSet = loadJsonSet(window.localStorage, LIKED_KEY);
+    const viewedSet = loadJsonSet(window.sessionStorage, VIEWED_SESSION_KEY);
+    const likingIds = new Set();
+
+    let games = [];
+    let rankedGames = [];
+    let rankMap = new Map();
+    let gamesById = new Map();
+    const cardNodes = new Map();
+    let gamesIndexDirty = true;
+    let lastRenderKey = '';
+    let visibleGamesLimit = RENDER_BATCH_SIZE;
+    const compileCache = createLruCache(20, 6000000);
+    const injectCache = createLruCache(12, 0);
+    let blocksRevision = 0;
+    let lastCompileCached = false;
+
+    // Estado do servidor (API + contas + banco Neon)
+    let serverReady = false;      // true quando a API /api respondeu
+    let useLocalFallback = false; // true quando não há servidor (ex.: arquivo aberto direto)
+    let isLoading = true;
+    let currentUser = null;       // { id, username } quando há alguém conectado
+    let authReadyPromise = Promise.resolve();
+    let pollTimer = null;
+    let authMode = 'login';
+    let authAfter = null;
+    let localUid = storageGet(window.localStorage, LOCAL_UID_KEY) || '';
+    if (!localUid) {
+      localUid = uid('user');
+      storageSet(window.localStorage, LOCAL_UID_KEY, localUid);
+    }
+    let currentUid = localUid;
+
+    // Estado da interface
+    let activeFilter = 'all';
+    let studioMode = 'blocks';
+    let studioBlocks = [];
+    let editingGameId = null;
+    let forceSaveAsNew = false;
+    let codeEditedManually = false;
+    let isSaving = false;
+    let draggedBlockId = null;
+    let compileTimer = null;
+    let searchTimer = null;
+    let codeSizeTimer = null;
+    let localSaveTimer = null;
+    let lastCompiledHtml = '';
+    let stageDirty = false;
+    let stageFrameRef = null;
+    let stageRunChannel = '';
+    let stageHasError = false;
+    let playerFrameRef = null;
+    let playerRunChannel = '';
+    let currentPlayingId = null;
+    let confirmYesHandler = null;
+
+    // =========================================================================
+    // 4. PALETA DE BLOCOS ESTILO SCRATCH DE HTML
+    // =========================================================================
+    const CATEGORIES = [
+      {
+        name: 'Eventos',
+        icon: '🚩',
+        color: '#E69A00',
+        blocks: [
+          {
+            type: 'ev_start',
+            label: 'Quando o jogo começar',
+            defaults: { msg: '🎮 Jogo iniciado! Boa sorte!' },
+            fields: [{ key: 'msg', label: 'Mensagem', kind: 'text', wide: true }]
+          },
+          {
+            type: 'ev_key',
+            label: 'Ao apertar tecla',
+            defaults: { key: ' ', action: 'jump', msg: 'Pulou!' },
+            fields: [
+              { key: 'key', label: 'Tecla', kind: 'select', options: [
+                { value: ' ', label: 'Espaço' },
+                { value: 'Enter', label: 'Enter' },
+                { value: 'ArrowUp', label: 'Seta Cima' },
+                { value: 'ArrowRight', label: 'Seta Direita' },
+                { value: 'ArrowLeft', label: 'Seta Esquerda' }
+              ]},
+              { key: 'action', label: 'Fazer', kind: 'select', options: [
+                { value: 'score', label: '+1 Ponto' },
+                { value: 'confetti', label: 'Confete' },
+                { value: 'sound', label: 'Tocar som' },
+                { value: 'toast', label: 'Aviso' },
+                { value: 'jump', label: 'Pulo visual' }
+              ]},
+              { key: 'msg', label: 'Texto', kind: 'text' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'Texto & Sprites',
+        icon: '💬',
+        color: '#4C5BFF',
+        blocks: [
+          {
+            type: 'tx_title',
+            label: 'Título gigante',
+            defaults: { text: 'Meu Jogo Incrível' },
+            fields: [{ key: 'text', label: 'Texto', kind: 'text', wide: true }]
+          },
+          {
+            type: 'tx_text',
+            label: 'Parágrafo de instrução',
+            defaults: { text: 'Clique nos botões e tente bater seu recorde!' },
+            fields: [{ key: 'text', label: 'Texto', kind: 'text', wide: true }]
+          },
+          {
+            type: 'tx_sprite',
+            label: 'Sprite (Emoji)',
+            defaults: { emoji: '🌮', size: 64, anim: 'bounce' },
+            fields: [
+              { key: 'emoji', label: 'Emoji', kind: 'text' },
+              { key: 'size', label: 'Tamanho', kind: 'number', min: 24, max: 140 },
+              { key: 'anim', label: 'Animação', kind: 'select', options: [
+                { value: 'bounce', label: 'Pular' },
+                { value: 'spin', label: 'Girar' },
+                { value: 'pulse', label: 'Pulsar' },
+                { value: 'none', label: 'Parado' }
+              ]}
+            ]
+          },
+          {
+            type: 'tx_button',
+            label: 'Botão interativo',
+            defaults: { text: 'Clique aqui!', color: '#FF6B35', action: 'confetti', msg: 'Boa!' },
+            fields: [
+              { key: 'text', label: 'Rótulo', kind: 'text' },
+              { key: 'color', label: 'Cor', kind: 'color' },
+              { key: 'action', label: 'Ação', kind: 'select', options: [
+                { value: 'score', label: '+1 Ponto' },
+                { value: 'confetti', label: 'Soltar confete' },
+                { value: 'sound', label: 'Tocar som' },
+                { value: 'toast', label: 'Mostrar aviso' }
+              ]},
+              { key: 'msg', label: 'Aviso', kind: 'text' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'Estilo',
+        icon: '🎨',
+        color: '#8B5CF6',
+        blocks: [
+          {
+            type: 'st_bg',
+            label: 'Fundo degradê',
+            defaults: { c1: '#1E1B4B', c2: '#4C5BFF' },
+            fields: [
+              { key: 'c1', label: 'Cor 1', kind: 'color' },
+              { key: 'c2', label: 'Cor 2', kind: 'color' }
+            ]
+          },
+          {
+            type: 'st_card',
+            label: 'Cartão colorido',
+            defaults: { title: 'Dica Secreta', body: 'Use criatividade para deixar seu jogo único!', color: '#0FBD8C' },
+            fields: [
+              { key: 'title', label: 'Título', kind: 'text' },
+              { key: 'body', label: 'Texto', kind: 'text', wide: true },
+              { key: 'color', label: 'Borda', kind: 'color' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'Jogos & Lógica',
+        icon: '🕹️',
+        color: '#0F9E77',
+        blocks: [
+          {
+            type: 'gm_score',
+            label: 'Placar de pontos',
+            defaults: { label: 'Pontos', start: 0 },
+            fields: [
+              { key: 'label', label: 'Nome', kind: 'text' },
+              { key: 'start', label: 'Inicial', kind: 'number', min: 0, max: 9999 }
+            ]
+          },
+          {
+            type: 'gm_clicker',
+            label: 'Botão Clicker (+pontos)',
+            defaults: { label: '🌮 Clicar Taco', points: 1, color: '#FF6B35' },
+            fields: [
+              { key: 'label', label: 'Texto', kind: 'text' },
+              { key: 'points', label: 'Pts/clique', kind: 'number', min: 1, max: 100 },
+              { key: 'color', label: 'Cor', kind: 'color' }
+            ]
+          },
+          {
+            type: 'gm_target',
+            label: 'Minigame Acerte o Alvo',
+            defaults: { label: 'Acerte o alvo!', emoji: '🌮', points: 1 },
+            fields: [
+              { key: 'label', label: 'Título', kind: 'text' },
+              { key: 'emoji', label: 'Alvo', kind: 'text' },
+              { key: 'points', label: 'Pontos', kind: 'number', min: 1, max: 50 }
+            ]
+          },
+          {
+            type: 'gm_dodge',
+            label: 'Minigame Pegue os Itens',
+            defaults: { player: '🚀', item: '⭐', speed: 'normal' },
+            fields: [
+              { key: 'player', label: 'Herói', kind: 'text' },
+              { key: 'item', label: 'Item', kind: 'text' },
+              { key: 'speed', label: 'Velocidade', kind: 'select', options: [
+                { value: 'slow', label: 'Devagar' },
+                { value: 'normal', label: 'Normal' },
+                { value: 'fast', label: 'Rápida' }
+              ]}
+            ]
+          },
+          {
+            type: 'gm_quiz',
+            label: 'Pergunta Quiz',
+            defaults: { q: 'Qual linguagem roda no Tacoblox?', ok: 'HTML', bad1: 'Bolo', bad2: 'Papel' },
+            fields: [
+              { key: 'q', label: 'Pergunta', kind: 'text', wide: true },
+              { key: 'ok', label: 'Certa', kind: 'text' },
+              { key: 'bad1', label: 'Errada 1', kind: 'text' },
+              { key: 'bad2', label: 'Errada 2', kind: 'text' }
+            ]
+          },
+          {
+            type: 'gm_timer',
+            label: 'Cronômetro regressivo',
+            defaults: { seconds: 30, endMsg: 'Tempo esgotado!' },
+            fields: [
+              { key: 'seconds', label: 'Segundos', kind: 'number', min: 5, max: 300 },
+              { key: 'endMsg', label: 'Fim', kind: 'text' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'Sons & Efeitos',
+        icon: '✨',
+        color: '#E03B78',
+        blocks: [
+          {
+            type: 'fx_sound',
+            label: 'Botão de som arcade',
+            defaults: { label: '🔊 Tocar Som', sound: 'coin' },
+            fields: [
+              { key: 'label', label: 'Rótulo', kind: 'text' },
+              { key: 'sound', label: 'Efeito', kind: 'select', options: [
+                { value: 'coin', label: 'Moeda' },
+                { value: 'jump', label: 'Pulo' },
+                { value: 'laser', label: 'Laser' },
+                { value: 'win', label: 'Vitória' }
+              ]}
+            ]
+          },
+          {
+            type: 'fx_confetti',
+            label: 'Chuva de confete',
+            defaults: { label: '🎉 Festa!', qty: 45 },
+            fields: [
+              { key: 'label', label: 'Rótulo', kind: 'text' },
+              { key: 'qty', label: 'Qtd', kind: 'number', min: 10, max: 120 }
+            ]
+          },
+          {
+            type: 'fx_toast',
+            label: 'Botão de aviso secreto',
+            defaults: { label: '💬 Ver aviso', msg: 'Você achou o segredo!' },
+            fields: [
+              { key: 'label', label: 'Rótulo', kind: 'text' },
+              { key: 'msg', label: 'Mensagem', kind: 'text', wide: true }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const BLOCK_META = new Map();
+    CATEGORIES.forEach((cat) => {
+      cat.blocks.forEach((b) => {
+        BLOCK_META.set(b.type, Object.assign({ color: cat.color, category: cat.name }, b));
+      });
+    });
+
+    // =========================================================================
+    // 5. COMPILADOR DE BLOCOS -> HTML/CSS/JS (RÁPIDO E SEM COLISÕES)
+    // =========================================================================
+    const compileBlocksToHtml = (blocks, title) => {
+      const safeTitle = String(title || 'Jogo TACOBLOX').slice(0, 60);
+      const cacheKey = blocksRevision + '|' + blocks.length + '|' + safeTitle;
+      const cachedHtml = compileCache.get(cacheKey);
+      if (cachedHtml !== undefined) {
+        lastCompileCached = true;
+        return cachedHtml;
+      }
+      lastCompileCached = false;
+
+      const htmlParts = [];
+      const jsLines = [];
+      let bg1 = '#1E1B4B';
+      let bg2 = '#4C5BFF';
+      let startScore = 0;
+      let hasScoreBlock = false;
+
+      blocks.forEach((b, idx) => {
+        const d = b && b.data ? b.data : {};
+        const domId = 'tb_' + idx + '_' + String(b.type || 'blk').replace(/[^a-z0-9_]/gi, '');
+
+        switch (b.type) {
+          case 'st_bg':
+            bg1 = safeColor(d.c1, '#1E1B4B');
+            bg2 = safeColor(d.c2, '#4C5BFF');
+            break;
+
+          case 'ev_start':
+            jsLines.push('window.__tbOnStart(function(){ window.__tbToast(' + safeJsStr(d.msg || 'Jogo iniciado!') + '); });');
+            break;
+
+          case 'ev_key': {
+            const k = safeJsStr(d.key || ' ');
+            const act = String(d.action || 'jump');
+            const m = safeJsStr(d.msg || 'Tecla pressionada!');
+            jsLines.push('window.addEventListener("keydown", function(ev){');
+            jsLines.push('  if (ev.key === ' + k + ') {');
+            jsLines.push('    if (ev.key === " " || ev.key.indexOf("Arrow") === 0) ev.preventDefault();');
+            if (act === 'score') jsLines.push('    window.__tbAddScore(1); window.__tbPlay("coin");');
+            else if (act === 'confetti') jsLines.push('    window.__tbBurst(40); window.__tbPlay("win");');
+            else if (act === 'sound') jsLines.push('    window.__tbPlay("laser");');
+            else if (act === 'jump') jsLines.push('    window.__tbJump(); window.__tbPlay("jump");');
+            else jsLines.push('    window.__tbToast(' + m + ');');
+            jsLines.push('  }');
+            jsLines.push('});');
+            break;
+          }
+
+          case 'tx_title':
+            htmlParts.push('<h1 class="tb-title">' + escapeHtml(d.text || 'Meu Jogo') + '</h1>');
+            break;
+
+          case 'tx_text':
+            htmlParts.push('<p class="tb-text">' + escapeHtml(d.text || '') + '</p>');
+            break;
+
+          case 'tx_sprite': {
+            const sz = Math.max(24, Math.min(140, Number(d.size) || 64));
+            const anim = ['bounce', 'spin', 'pulse'].includes(d.anim) ? ' anim-' + d.anim : '';
+            htmlParts.push('<div class="tb-sprite' + anim + '" style="font-size:' + sz + 'px;">' + escapeHtml(d.emoji || '🌮') + '</div>');
+            break;
+          }
+
+          case 'tx_button': {
+            const col = safeColor(d.color, '#FF6B35');
+            const act = String(d.action || 'confetti');
+            htmlParts.push('<button type="button" class="tb-btn" id="' + domId + '" style="background:' + col + ';">' + escapeHtml(d.text || 'Clique!') + '</button>');
+            jsLines.push('(function(){ var el = document.getElementById(' + safeJsStr(domId) + '); if (!el) return; el.addEventListener("click", function(){');
+            if (act === 'score') jsLines.push('  window.__tbAddScore(1); window.__tbPlay("coin");');
+            else if (act === 'confetti') jsLines.push('  window.__tbBurst(45); window.__tbPlay("win");');
+            else if (act === 'sound') jsLines.push('  window.__tbPlay("laser");');
+            else jsLines.push('  window.__tbToast(' + safeJsStr(d.msg || 'Boa!') + ');');
+            jsLines.push('}); })();');
+            break;
+          }
+
+          case 'st_card': {
+            const col = safeColor(d.color, '#0FBD8C');
+            htmlParts.push('<div class="tb-card" style="border-color:' + col + ';"><h3>' + escapeHtml(d.title || 'Cartão') + '</h3><p>' + escapeHtml(d.body || '') + '</p></div>');
+            break;
+          }
+
+          case 'gm_score': {
+            if (!hasScoreBlock) {
+              startScore = Math.max(0, Math.min(9999, Number(d.start) || 0));
+              hasScoreBlock = true;
+            }
+            htmlParts.push('<div class="tb-score-box">' + escapeHtml(d.label || 'Pontos') + ': <strong class="tb-score-val">' + startScore + '</strong></div>');
+            break;
+          }
+
+          case 'gm_clicker': {
+            const pts = Math.max(1, Math.min(100, Number(d.points) || 1));
+            const col = safeColor(d.color, '#FF6B35');
+            htmlParts.push('<button type="button" class="tb-btn tb-clicker" id="' + domId + '" style="background:' + col + ';">' + escapeHtml(d.label || 'Clicar!') + ' (+' + pts + ')</button>');
+            jsLines.push('(function(){ var el = document.getElementById(' + safeJsStr(domId) + '); if (!el) return; el.addEventListener("click", function(){ window.__tbAddScore(' + pts + '); window.__tbPlay("coin"); }); })();');
+            break;
+          }
+
+          case 'gm_target': {
+            const pts = Math.max(1, Math.min(50, Number(d.points) || 1));
+            const emj = escapeHtml(d.emoji || '🌮');
+            htmlParts.push('<div class="tb-card"><div class="tb-subhead">' + escapeHtml(d.label || 'Acerte o alvo!') + ' <strong id="' + domId + '_hits">0</strong> acertos</div><div class="tb-arena" id="' + domId + '_arena"><button type="button" class="tb-target" id="' + domId + '_tgt">' + emj + '</button></div></div>');
+            jsLines.push('(function(){');
+            jsLines.push('  var arena = document.getElementById(' + safeJsStr(domId + '_arena') + ');');
+            jsLines.push('  var tgt = document.getElementById(' + safeJsStr(domId + '_tgt') + ');');
+            jsLines.push('  var hitsEl = document.getElementById(' + safeJsStr(domId + '_hits') + ');');
+            jsLines.push('  if (!arena || !tgt) return;');
+            jsLines.push('  var hits = 0; var maxX = 200; var maxY = 120;');
+            jsLines.push('  function syncBounds(){ maxX = Math.max(8, arena.clientWidth - 62); maxY = Math.max(8, arena.clientHeight - 62); }');
+            jsLines.push('  function move(){');
+            jsLines.push('    var x = Math.floor(Math.random() * maxX);');
+            jsLines.push('    var y = Math.floor(Math.random() * maxY);');
+            jsLines.push('    tgt.style.transform = "translate3d(" + x + "px," + y + "px,0)";');
+            jsLines.push('  }');
+            jsLines.push('  tgt.addEventListener("click", function(){');
+            jsLines.push('    hits += 1; if (hitsEl) hitsEl.textContent = String(hits);');
+            jsLines.push('    window.__tbAddScore(' + pts + '); window.__tbPlay("coin"); move();');
+            jsLines.push('  });');
+            jsLines.push('  window.addEventListener("resize", syncBounds, { passive: true });');
+            jsLines.push('  requestAnimationFrame(function(){ syncBounds(); move(); });');
+            jsLines.push('})();');
+            break;
+          }
+
+          case 'gm_dodge': {
+            const hero = escapeHtml(d.player || '🚀');
+            const item = escapeHtml(d.item || '⭐');
+            const spd = d.speed === 'fast' ? 5.2 : (d.speed === 'slow' ? 2.4 : 3.6);
+            htmlParts.push('<div class="tb-card"><div class="tb-subhead">Pegue ' + item + ' usando ⬅️ ➡️ ou os botões! (<strong id="' + domId + '_c">0</strong>)</div><div class="tb-arena tb-dodge-arena" id="' + domId + '_a"><div class="tb-hero" id="' + domId + '_p">' + hero + '</div><div class="tb-drop" id="' + domId + '_d">' + item + '</div></div><div class="tb-touch-row"><button type="button" class="tb-mini-btn" id="' + domId + '_l">⬅️ Esquerda</button><button type="button" class="tb-mini-btn" id="' + domId + '_r">Direita ➡️</button></div></div>');
+            jsLines.push('(function(){');
+            jsLines.push('  var a = document.getElementById(' + safeJsStr(domId + '_a') + ');');
+            jsLines.push('  var p = document.getElementById(' + safeJsStr(domId + '_p') + ');');
+            jsLines.push('  var dr = document.getElementById(' + safeJsStr(domId + '_d') + ');');
+            jsLines.push('  var cEl = document.getElementById(' + safeJsStr(domId + '_c') + ');');
+            jsLines.push('  var lBtn = document.getElementById(' + safeJsStr(domId + '_l') + ');');
+            jsLines.push('  var rBtn = document.getElementById(' + safeJsStr(domId + '_r') + ');');
+            jsLines.push('  if (!a || !p || !dr) return;');
+            jsLines.push('  var aw = a.clientWidth || 300; var ah = a.clientHeight || 210;');
+            jsLines.push('  var px = 45; var dx = 50; var dy = 0; var caught = 0; var lastT = 0; var rafId = 0;');
+            jsLines.push('  function syncSize(){ aw = a.clientWidth || 300; ah = a.clientHeight || 210; p.style.transform = "translate3d(" + ((px * aw) / 100) + "px,0,0) translateX(-50%)"; }');
+            jsLines.push('  function movePlayer(delta){ px = Math.max(8, Math.min(92, px + delta)); p.style.transform = "translate3d(" + ((px * aw) / 100) + "px,0,0) translateX(-50%)"; }');
+            jsLines.push('  function resetDrop(){ dy = -12; dx = 10 + Math.random() * 80; }');
+            jsLines.push('  if (lBtn) lBtn.addEventListener("click", function(){ movePlayer(-14); });');
+            jsLines.push('  if (rBtn) rBtn.addEventListener("click", function(){ movePlayer(14); });');
+            jsLines.push('  window.addEventListener("resize", syncSize, { passive: true });');
+            jsLines.push('  window.addEventListener("keydown", function(ev){');
+            jsLines.push('    if (ev.key === "ArrowLeft") { ev.preventDefault(); movePlayer(-10); }');
+            jsLines.push('    if (ev.key === "ArrowRight") { ev.preventDefault(); movePlayer(10); }');
+            jsLines.push('  });');
+            jsLines.push('  function loop(now){');
+            jsLines.push('    if (document.hidden) { lastT = 0; rafId = 0; return; }');
+            jsLines.push('    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016; lastT = now;');
+            jsLines.push('    dy += ' + spd + ' * dt * 60;');
+            jsLines.push('    if (dy > 76 && dy < 96 && Math.abs(px - dx) < 14) {');
+            jsLines.push('      caught += 1; if (cEl) cEl.textContent = String(caught);');
+            jsLines.push('      window.__tbAddScore(1); window.__tbPlay("coin"); resetDrop();');
+            jsLines.push('    } else if (dy > 105) { resetDrop(); }');
+            jsLines.push('    dr.style.transform = "translate3d(" + ((dx * aw) / 100) + "px," + ((dy * ah) / 100) + "px,0) translate(-50%,-50%)";');
+            jsLines.push('    rafId = requestAnimationFrame(loop);');
+            jsLines.push('  }');
+            jsLines.push('  document.addEventListener("visibilitychange", function(){ if (!document.hidden && !rafId) { lastT = 0; rafId = requestAnimationFrame(loop); } });');
+            jsLines.push('  syncSize(); resetDrop(); rafId = requestAnimationFrame(loop);');
+            jsLines.push('})();');
+            break;
+          }
+
+          case 'gm_quiz': {
+            const opts = [
+              { text: d.ok || 'HTML', ok: true },
+              { text: d.bad1 || 'Bolo', ok: false },
+              { text: d.bad2 || 'Papel', ok: false }
+            ];
+            for (let i = opts.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = opts[i];
+              opts[i] = opts[j];
+              opts[j] = tmp;
+            }
+            const btnsHtml = opts.map((o, i) =>
+              '<button type="button" class="tb-quiz-opt" id="' + domId + '_o' + i + '" data-ok="' + (o.ok ? '1' : '0') + '">' + escapeHtml(o.text) + '</button>'
+            ).join('');
+            htmlParts.push('<div class="tb-card"><h3>❓ ' + escapeHtml(d.q || 'Pergunta') + '</h3><div class="tb-quiz-grid">' + btnsHtml + '</div><div class="tb-quiz-res" id="' + domId + '_res"></div></div>');
+            jsLines.push('(function(){');
+            jsLines.push('  var res = document.getElementById(' + safeJsStr(domId + '_res') + ');');
+            jsLines.push('  [0,1,2].forEach(function(i){');
+            jsLines.push('    var btn = document.getElementById(' + safeJsStr(domId + '_o') + ' + i);');
+            jsLines.push('    if (!btn) return;');
+            jsLines.push('    btn.addEventListener("click", function(){');
+            jsLines.push('      if (btn.dataset.ok === "1") {');
+            jsLines.push('        if (res) res.textContent = "✅ Acertou! +5 pontos";');
+            jsLines.push('        window.__tbAddScore(5); window.__tbPlay("win"); window.__tbBurst(35);');
+            jsLines.push('      } else {');
+            jsLines.push('        if (res) res.textContent = "❌ Ops! Tente de novo!";');
+            jsLines.push('        window.__tbPlay("laser");');
+            jsLines.push('      }');
+            jsLines.push('    });');
+            jsLines.push('  });');
+            jsLines.push('})();');
+            break;
+          }
+
+          case 'gm_timer': {
+            const secs = Math.max(5, Math.min(300, Number(d.seconds) || 30));
+            const endMsg = safeJsStr(d.endMsg || 'Tempo esgotado!');
+            htmlParts.push('<div class="tb-score-box">⏱️ Tempo: <strong id="' + domId + '_t">' + secs + '</strong>s</div>');
+            jsLines.push('(function(){');
+            jsLines.push('  var el = document.getElementById(' + safeJsStr(domId + '_t') + ');');
+            jsLines.push('  var left = ' + secs + ';');
+            jsLines.push('  var timer = setInterval(function(){');
+            jsLines.push('    left -= 1;');
+            jsLines.push('    if (el) el.textContent = String(Math.max(0, left));');
+            jsLines.push('    if (left <= 0) { clearInterval(timer); window.__tbToast(' + endMsg + '); window.__tbPlay("win"); }');
+            jsLines.push('  }, 1000);');
+            jsLines.push('})();');
+            break;
+          }
+
+          case 'fx_sound':
+            htmlParts.push('<button type="button" class="tb-btn" id="' + domId + '" style="background:#E03B78;">' + escapeHtml(d.label || '🔊 Som') + '</button>');
+            jsLines.push('(function(){ var el = document.getElementById(' + safeJsStr(domId) + '); if (!el) return; el.addEventListener("click", function(){ window.__tbPlay(' + safeJsStr(d.sound || 'coin') + '); }); })();');
+            break;
+
+          case 'fx_confetti': {
+            const qty = Math.max(10, Math.min(120, Number(d.qty) || 45));
+            htmlParts.push('<button type="button" class="tb-btn" id="' + domId + '" style="background:#8B5CF6;">' + escapeHtml(d.label || '🎉 Confete!') + '</button>');
+            jsLines.push('(function(){ var el = document.getElementById(' + safeJsStr(domId) + '); if (!el) return; el.addEventListener("click", function(){ window.__tbBurst(' + qty + '); window.__tbPlay("win"); }); })();');
+            break;
+          }
+
+          case 'fx_toast':
+            htmlParts.push('<button type="button" class="tb-btn" id="' + domId + '" style="background:#0FBD8C;">' + escapeHtml(d.label || '💬 Aviso') + '</button>');
+            jsLines.push('(function(){ var el = document.getElementById(' + safeJsStr(domId) + '); if (!el) return; el.addEventListener("click", function(){ window.__tbToast(' + safeJsStr(d.msg || 'Olá!') + '); }); })();');
+            break;
+
+          default:
+            break;
+        }
+      });
+
+      const cssLines = [
+        '*{box-sizing:border-box;}',
+        'body{margin:0;min-height:100vh;padding:22px 16px;font-family:system-ui,-apple-system,sans-serif;color:#FFFFFF;background:linear-gradient(135deg,' + bg1 + ' 0%,' + bg2 + ' 100%);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;}',
+        '.tb-title{margin:0;font-size:clamp(1.6rem,5vw,2.6rem);text-shadow:0 4px 12px rgba(0,0,0,0.28);}',
+        '.tb-text{margin:0;max-width:520px;font-size:1.05rem;opacity:0.95;}',
+        '.tb-sprite{line-height:1;user-select:none;text-shadow:0 6px 12px rgba(0,0,0,0.3);will-change:transform;}',
+        '.tb-btn{border:none;color:#FFFFFF;font-weight:800;font-size:1rem;padding:12px 22px;border-radius:15px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,0.28);transition:transform 0.1s ease;}',
+        '.tb-btn:active{transform:translateY(3px);}',
+        '.tb-card{width:min(100%,460px);background:rgba(255,255,255,0.14);border:2px solid rgba(255,255,255,0.32);border-radius:18px;padding:14px;}',
+        '.tb-card h3{margin:0 0 8px;}',
+        '.tb-card p{margin:0;opacity:0.95;}',
+        '.tb-subhead{font-weight:800;margin-bottom:8px;}',
+        '.tb-score-box{background:rgba(0,0,0,0.28);border:2px solid rgba(255,255,255,0.3);padding:8px 18px;border-radius:99px;font-weight:800;font-size:1.15rem;}',
+        '.tb-arena{position:relative;width:100%;height:190px;background:rgba(0,0,0,0.28);border-radius:14px;overflow:hidden;border:2px dashed rgba(255,255,255,0.3);contain:layout style paint;}',
+        '.tb-target{position:absolute;left:0;top:0;width:54px;height:54px;border-radius:50%;border:none;background:rgba(255,255,255,0.18);font-size:2rem;cursor:pointer;will-change:transform;transition:transform 0.1s ease-out;}',
+        '.tb-dodge-arena{height:210px;}',
+        '.tb-hero{position:absolute;left:0;bottom:10px;font-size:2.1rem;will-change:transform;}',
+        '.tb-drop{position:absolute;left:0;top:0;font-size:1.8rem;will-change:transform;}',
+        '.tb-touch-row{display:flex;gap:10px;justify-content:center;margin-top:8px;}',
+        '.tb-mini-btn{border:none;background:rgba(255,255,255,0.22);color:#FFFFFF;font-weight:800;padding:8px 14px;border-radius:12px;cursor:pointer;}',
+        '.tb-quiz-grid{display:flex;flex-direction:column;gap:8px;}',
+        '.tb-quiz-opt{border:none;border-radius:12px;padding:10px;background:rgba(255,255,255,0.9);color:#161C34;font-weight:800;cursor:pointer;}',
+        '.tb-quiz-res{margin-top:8px;font-weight:800;min-height:1.2em;}',
+        '#tb-toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#111827;color:#FFFFFF;padding:9px 16px;border-radius:12px;font-weight:800;font-size:0.9rem;opacity:0;pointer-events:none;transition:opacity 0.2s ease;z-index:50;}',
+        '#tb-toast.show{opacity:1;}',
+        '.tb-fx{position:fixed;width:10px;height:14px;border-radius:3px;pointer-events:none;z-index:60;}',
+        '@keyframes tbBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}',
+        '@keyframes tbSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}',
+        '@keyframes tbPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.16);}}',
+        '.anim-bounce{animation:tbBounce 1.1s ease-in-out infinite;}',
+        '.anim-spin{animation:tbSpin 2.6s linear infinite;}',
+        '.anim-pulse{animation:tbPulse 1.2s ease-in-out infinite;}',
+        '.tb-jump{transform:translateY(-16px)!important;transition:transform 0.14s ease;}'
+      ];
+
+      const runtimeJs = [
+        '(function(){',
+        '  var score = ' + startScore + ';',
+        '  var audioCtx = null;',
+        '  var lastSndAt = 0;',
+        '  var activeFx = 0;',
+        '  var startCbs = [];',
+        '  var toastTimer = null;',
+        '  var toastEl = document.getElementById("tb-toast");',
+        '  window.__tbOnStart = function(fn){ startCbs.push(fn); };',
+        '  window.__tbToast = function(msg){',
+        '    if (!toastEl) return;',
+        '    toastEl.textContent = String(msg || "");',
+        '    toastEl.classList.add("show");',
+        '    clearTimeout(toastTimer);',
+        '    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2200);',
+        '  };',
+        '  window.__tbAddScore = function(delta){',
+        '    score += Number(delta) || 0;',
+        '    var els = document.querySelectorAll(".tb-score-val");',
+        '    for (var i = 0; i < els.length; i++) els[i].textContent = String(score);',
+        '  };',
+        '  window.__tbJump = function(){',
+        '    var sp = document.querySelector(".tb-sprite");',
+        '    if (!sp) return;',
+        '    sp.classList.add("tb-jump");',
+        '    setTimeout(function(){ sp.classList.remove("tb-jump"); }, 180);',
+        '  };',
+        '  window.__tbPlay = function(kind){',
+        '    try {',
+        '      var nowMs = Date.now();',
+        '      if (nowMs - lastSndAt < 28) return;',
+        '      lastSndAt = nowMs;',
+        '      var Ctx = window.AudioContext || window.webkitAudioContext;',
+        '      if (!Ctx) return;',
+        '      if (!audioCtx) audioCtx = new Ctx();',
+        '      if (audioCtx.state === "suspended") audioCtx.resume();',
+        '      var o = audioCtx.createOscillator(); var g = audioCtx.createGain();',
+        '      var now = audioCtx.currentTime;',
+        '      o.connect(g); g.connect(audioCtx.destination);',
+        '      g.gain.setValueAtTime(0.14, now);',
+        '      if (kind === "coin") { o.type = "triangle"; o.frequency.setValueAtTime(760, now); o.frequency.setValueAtTime(1040, now + 0.06); }',
+        '      else if (kind === "jump") { o.type = "sine"; o.frequency.setValueAtTime(280, now); o.frequency.exponentialRampToValueAtTime(640, now + 0.14); }',
+        '      else if (kind === "laser") { o.type = "sawtooth"; o.frequency.setValueAtTime(720, now); o.frequency.exponentialRampToValueAtTime(140, now + 0.16); }',
+        '      else if (kind === "win") { o.type = "triangle"; o.frequency.setValueAtTime(523, now); o.frequency.setValueAtTime(659, now + 0.08); o.frequency.setValueAtTime(784, now + 0.16); }',
+        '      else { o.type = "sine"; o.frequency.setValueAtTime(480, now); }',
+        '      g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);',
+        '      o.onended = function(){ try { o.disconnect(); g.disconnect(); } catch (e) {} };',
+        '      o.start(now); o.stop(now + 0.25);',
+        '    } catch (e) {}',
+        '  };',
+        '  window.__tbBurst = function(n){',
+        '    var cols = ["#FFB703","#FF6B35","#0FBD8C","#4C5BFF","#FF4D8D","#FFFFFF"];',
+        '    var qty = Math.min(120, Math.max(10, Number(n) || 40), Math.max(0, 140 - activeFx));',
+        '    for (var i = 0; i < qty; i++) {',
+        '      (function(idx){',
+        '        activeFx += 1;',
+        '        var d = document.createElement("div"); d.className = "tb-fx";',
+        '        d.style.background = cols[idx % cols.length];',
+        '        d.style.left = (Math.random() * 100) + "vw";',
+        '        d.style.top = "-12px";',
+        '        d.style.willChange = "transform, opacity";',
+        '        document.body.appendChild(d);',
+        '        var dy = 110 + Math.random() * 40;',
+        '        var dx = (Math.random() - 0.5) * 180;',
+        '        var done = function(){ activeFx = Math.max(0, activeFx - 1); if (d.parentNode) d.parentNode.removeChild(d); };',
+        '        if (d.animate) {',
+        '          var a = d.animate([{ transform: "translate3d(0,0,0) rotate(0deg)", opacity: 1 }, { transform: "translate3d(" + dx + "px," + dy + "vh,0) rotate(540deg)", opacity: 0.2 }], { duration: 1100 + Math.random() * 700, easing: "ease-in" });',
+        '          a.onfinish = done;',
+        '        } else { setTimeout(done, 1000); }',
+        '      })(i);',
+        '    }',
+        '  };',
+        '  ' + jsLines.join('\n  '),
+        '  for (var s = 0; s < startCbs.length; s++) { try { startCbs[s](); } catch (e) {} }',
+        '})();'
+      ];
+
+      const docParts = [
+        HTML_TAGS.doctype,
+        HTML_TAGS.htmlOpen,
+        HTML_TAGS.headOpen,
+        HTML_TAGS.metaCharset,
+        HTML_TAGS.metaViewport,
+        LT + 'title' + GT + escapeHtml(safeTitle) + LT + '/title' + GT,
+        HTML_TAGS.styleOpen,
+        cssLines.join('\n'),
+        HTML_TAGS.styleClose,
+        HTML_TAGS.headClose,
+        HTML_TAGS.bodyOpen,
+        htmlParts.join('\n'),
+        '<div id="tb-toast"></div>',
+        HTML_TAGS.scriptOpen,
+        runtimeJs.join('\n'),
+        HTML_TAGS.scriptClose,
+        HTML_TAGS.bodyClose,
+        HTML_TAGS.htmlClose
+      ];
+
+      const result = docParts.join('\n');
+      compileCache.set(cacheKey, result, result.length);
+      return result;
+    };
+
+    // =========================================================================
+    // 6. VALIDAÇÃO HTML E CONSTRUÇÃO SEGURA DE SRCDOC
+    // =========================================================================
+    const validateHtml = (code) => {
+      const raw = String(code || '').trim();
+      if (!raw) {
+        return { ok: false, msg: 'Seu código está vazio! Monte blocos ou cole um código HTML.' };
+      }
+      if (getByteSize(raw) > MAX_CODE_BYTES) {
+        return { ok: false, msg: 'Código muito grande! Tente manter abaixo de ' + MAX_CODE_KB + ' KB.' };
+      }
+      const headSample = raw.length > FAST_SCAN_LIMIT ? raw.slice(0, FAST_SCAN_LIMIT) : raw;
+      const strippedSample = headSample.replace(RE_HTML_COMMENT, '').trim();
+      if (RE_DOCTYPE.test(strippedSample) || RE_HTML_TAG.test(strippedSample)) {
+        return { ok: true, msg: '' };
+      }
+      const stripped = raw.length > FAST_SCAN_LIMIT ? raw.replace(RE_HTML_COMMENT, '').trim() : strippedSample;
+      if (!stripped) {
+        return { ok: false, msg: 'Só encontramos comentários. Adicione tags HTML!' };
+      }
+      if (!RE_DOCTYPE.test(stripped) && !RE_HTML_TAG.test(stripped)) {
+        return { ok: false, msg: 'SÓ EXECUTAMOS CÓDIGOS EM HTML! Adicione tags como <h1>, <div> ou monte com blocos.' };
+      }
+      return { ok: true, msg: '' };
+    };
+
+    const findInjectPoint = (code) => {
+      const cached = injectCache.get(code);
+      if (cached) return { info: cached, fromCache: true };
+
+      const slice = code.length > FAST_INJECT_LIMIT ? code.slice(0, FAST_INJECT_LIMIT) : code;
+      let m = RE_HEAD_OPEN.exec(slice);
+      let info;
+      if (m) info = { pos: m.index + m[0].length, wrap: false };
+      else if ((m = RE_HEAD_CLOSE.exec(slice))) info = { pos: m.index, wrap: false };
+      else if ((m = RE_BODY_OPEN.exec(slice))) info = { pos: m.index, wrap: false };
+      else if ((m = RE_HTML_OPEN.exec(slice))) info = { pos: m.index + m[0].length, wrap: true };
+      else if (code.length > FAST_INJECT_LIMIT) {
+        if ((m = RE_HEAD_OPEN.exec(code))) info = { pos: m.index + m[0].length, wrap: false };
+        else if ((m = RE_HEAD_CLOSE.exec(code))) info = { pos: m.index, wrap: false };
+        else if ((m = RE_BODY_OPEN.exec(code))) info = { pos: m.index, wrap: false };
+        else if ((m = RE_HTML_OPEN.exec(code))) info = { pos: m.index + m[0].length, wrap: true };
+        else info = { pos: -1, wrap: false };
+      } else {
+        info = { pos: -1, wrap: false };
+      }
+      injectCache.set(code, info, 1);
+      return { info, fromCache: false };
+    };
+
+    const buildRunnerSrcdoc = (rawCode, channel) => {
+      const monitorJs = [
+        '(function(){',
+        '  var ch = ' + safeJsStr(channel) + ';',
+        '  function sendErr(msg, line){',
+        '    try { parent.postMessage({ __tbError: true, channel: ch, message: String(msg || "Erro desconhecido"), line: Number(line) || 0 }, "*"); } catch(e) {}',
+        '  }',
+        '  window.addEventListener("error", function(ev){ sendErr(ev.message || "Erro no código", ev.lineno || 0); });',
+        '  window.addEventListener("unhandledrejection", function(ev){ var r = ev.reason; sendErr(r && r.message ? r.message : String(r || "Promise rejeitada"), 0); });',
+        '  try { parent.postMessage({ __tbReady: true, channel: ch }, "*"); } catch(e) {}',
+        '})();'
+      ].join('\n');
+
+      const baseCss = HTML_TAGS.styleOpen + 'html,body{background:#FFFFFF;color:#161C34;margin:0;}' + HTML_TAGS.styleClose;
+      const monitorTag = HTML_TAGS.scriptOpen + monitorJs + HTML_TAGS.scriptClose;
+      const injection = baseCss + monitorTag;
+      const code = String(rawCode || '');
+      const { info, fromCache } = findInjectPoint(code);
+
+      if (info.pos >= 0) {
+        const payload = info.wrap
+          ? HTML_TAGS.headOpen + injection + HTML_TAGS.headClose
+          : injection;
+        return {
+          html: code.slice(0, info.pos) + payload + code.slice(info.pos),
+          fromCache
+        };
+      }
+
+      const cleanBody = code.replace(RE_ANY_DOCTYPE, '');
+      return {
+        html: [
+          HTML_TAGS.doctype,
+          HTML_TAGS.htmlOpen,
+          HTML_TAGS.headOpen,
+          HTML_TAGS.metaCharset,
+          HTML_TAGS.metaViewport,
+          injection,
+          HTML_TAGS.headClose,
+          HTML_TAGS.bodyOpen,
+          cleanBody,
+          HTML_TAGS.bodyClose,
+          HTML_TAGS.htmlClose
+        ].join('\n'),
+        fromCache
+      };
+    };
+
+    // =========================================================================
+    // 7. SERVIDOR (API + CONTAS + NEON) COM MODO LOCAL DE RESERVA
+    // =========================================================================
+    const API_TIMEOUT_MS = 15000;
+    const POLL_MS = 30000;
+
+    // Chamada à API do próprio site. Erros viram exceções com .status
+    const api = async (method, path, body) => {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), API_TIMEOUT_MS) : null;
+      try {
+        const opts = {
+          method,
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+          signal: ctrl ? ctrl.signal : undefined
+        };
+        if (method !== 'GET') {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(body || {});
+        }
+        const res = await fetch(path, opts);
+        let data = null;
+        try { data = await res.json(); } catch { data = null; }
+        if (!res.ok) {
+          const err = new Error((data && data.error) || ('Erro ' + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data || {};
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    };
+
+    const isHumanGame = (data) => Boolean(data && data.createdByHuman === true && data.isBot !== true);
+
+    const normalizeCreatedAt = (val) => {
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+      if (typeof val === 'string') {
+        const t = Date.parse(val);
+        if (Number.isFinite(t)) return t;
+      }
+      return Date.now();
+    };
+
+    const normalizeGame = (id, raw) => {
+      const d = raw || {};
+      const blocks = Array.isArray(d.blocks) ? d.blocks : [];
+      const title = String(d.title || 'Sem título').slice(0, 50);
+      const author = String(d.author || 'Criador').slice(0, 24);
+      const description = String(d.description || '').slice(0, 110);
+      const createdAt = normalizeCreatedAt(d.createdAt);
+      return {
+        id: String(id),
+        title,
+        author,
+        authorUid: String(d.authorUid || ''),
+        emoji: cutChars(d.emoji || '🎮', 8) || '🎮',
+        color: safeColor(d.color, '#4C5BFF'),
+        description,
+        code: typeof d.code === 'string' ? d.code : '',
+        blocks,
+        views: Math.max(0, Number(d.views) || 0),
+        likes: Math.max(0, Number(d.likes) || 0),
+        createdAt,
+        updatedAt: d.updatedAt !== undefined ? normalizeCreatedAt(d.updatedAt) : createdAt,
+        createdByHuman: true,
+        isBot: false,
+        _full: typeof d.code === 'string',
+        _hasBlocks: d.hasBlocks !== undefined ? Boolean(d.hasBlocks) : blocks.length > 0,
+        _searchText: (title + ' ' + author + ' ' + description).toLowerCase()
+      };
+    };
+
+    const compareGames = (a, b) => {
+      if (b.views !== a.views) return b.views - a.views;
+      if (b.likes !== a.likes) return b.likes - a.likes;
+      return b.createdAt - a.createdAt;
+    };
+
+    const rebuildGameIndex = () => {
+      const prevOrder = rankedGames.map((g) => g.id);
+      rankedGames = games.slice().sort(compareGames);
+      rankMap = new Map();
+      gamesById = new Map();
+      let changed = prevOrder.length !== rankedGames.length;
+      for (let i = 0; i < rankedGames.length; i++) {
+        const g = rankedGames[i];
+        rankMap.set(g.id, i + 1);
+        gamesById.set(g.id, g);
+        if (!changed && prevOrder[i] !== g.id) changed = true;
+      }
+      gamesIndexDirty = false;
+      return changed;
+    };
+
+    const getGameById = (id) => {
+      if (!id) return undefined;
+      if (gamesIndexDirty) rebuildGameIndex();
+      return gamesById.get(id);
+    };
+
+    const setConnStatus = (kind, text, showReconnect) => {
+      const pill = dom('conn-pill');
+      const label = dom('conn-label');
+      const rec = dom('btn-reconnect');
+      if (pill) pill.className = 'status-pill ' + kind;
+      if (label) label.textContent = text;
+      if (rec) rec.classList.toggle('hidden', !showReconnect);
+    };
+
+    // ---------- Modo local (sem servidor): salva só neste navegador ----------
+    const loadLocalGames = () => {
+      const list = [];
+      try {
+        const raw = storageGet(window.localStorage, LOCAL_GAMES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) {
+          arr.forEach((item) => {
+            if (isHumanGame(item) && item.id) {
+              list.push(normalizeGame(item.id, item));
+            }
+          });
+        }
+      } catch {
+        // Ignora lista corrompida
+      }
+      return list;
+    };
+
+    const saveLocalGames = () => {
+      if (!useLocalFallback) return;
+      const onlyHuman = games.filter((g) => g.createdByHuman === true && g.isBot !== true);
+      storageSet(window.localStorage, LOCAL_GAMES_KEY, JSON.stringify(onlyHuman));
+    };
+
+    const scheduleSaveLocalGames = () => {
+      if (localSaveTimer) return;
+      localSaveTimer = setTimeout(() => {
+        localSaveTimer = null;
+        saveLocalGames();
+      }, 350);
+    };
+
+    const flushPendingSaves = () => {
+      if (localSaveTimer) {
+        clearTimeout(localSaveTimer);
+        localSaveTimer = null;
+        saveLocalGames();
+      }
+    };
+
+    const canSyncCloud = () => Boolean(serverReady && !useLocalFallback);
+
+    // ---------- Conta do usuário ----------
+    const syncAuthorField = () => {
+      const input = dom('studio-author');
+      if (!input) return;
+      if (canSyncCloud()) {
+        input.disabled = true;
+        input.value = currentUser ? currentUser.username : '';
+        input.placeholder = currentUser ? '' : 'Entre para publicar';
+        input.title = 'O autor é o nome da sua conta';
+      } else {
+        input.disabled = false;
+        input.placeholder = 'Seu apelido';
+        input.title = 'Nome que aparece no card do jogo';
+      }
+    };
+
+    const updateAccountUi = () => {
+      const btn = dom('btn-account');
+      if (btn) {
+        btn.classList.toggle('hidden', !canSyncCloud());
+        btn.textContent = currentUser ? '👤 ' + currentUser.username : '👤 Entrar';
+        btn.title = currentUser ? 'Conectado como ' + currentUser.username : 'Entrar ou criar conta';
+      }
+      syncAuthorField();
+      if (!dom('studio-modal').classList.contains('hidden')) updateSaveNewButton();
+      syncOpenPlayer();
+      renderGames();
+    };
+
+    const setCurrentUser = (user, likedIds) => {
+      currentUser = user && user.id !== undefined && user.id !== null
+        ? { id: String(user.id), username: String(user.username || '') }
+        : null;
+      if (canSyncCloud()) {
+        currentUid = currentUser ? currentUser.id : '__visitante__';
+        likedSet.clear();
+        (Array.isArray(likedIds) ? likedIds : []).forEach((id) => likedSet.add(String(id)));
+      } else {
+        currentUid = localUid;
+      }
+      updateAccountUi();
+    };
+
+    // ---------- Lista de jogos vinda do servidor ----------
+    const applyFullData = (target, full) => {
+      if (!target || !full) return;
+      target.code = full.code;
+      target.blocks = full.blocks;
+      target._hasBlocks = full.blocks.length > 0;
+      target._full = true;
+    };
+
+    const loadCloudGames = async () => {
+      const data = await api('GET', '/api/games');
+      const prevById = new Map(games.map((g) => [g.id, g]));
+      games = (Array.isArray(data.games) ? data.games : []).map((raw) => {
+        const g = normalizeGame(raw.id, raw);
+        const prev = prevById.get(g.id);
+        // Reaproveita o código já baixado se o jogo não mudou
+        if (prev && prev._full && prev.updatedAt === g.updatedAt) applyFullData(g, prev);
+        return g;
+      });
+      gamesIndexDirty = true;
+      isLoading = false;
+      renderGames();
+      syncOpenPlayer();
+    };
+
+    // A lista não traz o código (pode ser grande); baixa sob demanda
+    const ensureFullGame = async (g) => {
+      if (!g || g._full || !canSyncCloud()) return g;
+      const data = await api('GET', '/api/games/' + encodeURIComponent(g.id));
+      const full = normalizeGame(g.id, data.game);
+      applyFullData(g, full);
+      const cur = getGameById(g.id);
+      if (cur && cur !== g) applyFullData(cur, full);
+      return cur || g;
+    };
+
+    const stopPolling = () => {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    const refreshCloud = async () => {
+      if (!canSyncCloud() || document.hidden) return;
+      try {
+        await loadCloudGames();
+        setConnStatus('cloud', 'Online', false);
+      } catch {
+        setConnStatus('offline', 'Sem conexão', true);
+      }
+    };
+
+    const startPolling = () => {
+      stopPolling();
+      pollTimer = setInterval(refreshCloud, POLL_MS);
+    };
+
+    const activateLocalMode = (reasonLabel, allowReconnect) => {
+      stopPolling();
+      serverReady = false;
+      useLocalFallback = true;
+      isLoading = false;
+      games = loadLocalGames();
+      gamesIndexDirty = true;
+      setConnStatus(allowReconnect ? 'offline' : 'local', reasonLabel || 'Modo local', Boolean(allowReconnect));
+      setCurrentUser(null, []);
+    };
+
+    const initServer = async () => {
+      if (window.location.protocol === 'file:') {
+        activateLocalMode('Modo local', false);
+        return;
+      }
+      setConnStatus('local', 'Conectando...', false);
+      try {
+        const me = await api('GET', '/api/auth/me');
+        serverReady = true;
+        useLocalFallback = false;
+        setCurrentUser(me.user, me.likedIds);
+        await loadCloudGames();
+        setConnStatus('cloud', 'Online', false);
+        startPolling();
+      } catch (err) {
+        if (serverReady) {
+          // A API respondeu antes, mas agora falhou: mantém o que já está na tela
+          isLoading = false;
+          renderGames();
+          setConnStatus('offline', 'Sem conexão', true);
+          return;
+        }
+        const noServer = Boolean(err && err.status === 404);
+        activateLocalMode(noServer ? 'Modo local' : 'Offline (modo local)', !noServer);
+      }
+    };
+
+    // ---------- Modal de conta (entrar / criar conta) ----------
+    const refreshBodyLock = () => {
+      const anyOpen = ['welcome-modal', 'studio-modal', 'player-modal', 'auth-modal']
+        .some((id) => dom(id) && !dom(id).classList.contains('hidden'));
+      document.body.classList.toggle('modal-open', anyOpen);
+    };
+
+    const setAuthMode = (mode) => {
+      authMode = mode === 'register' ? 'register' : 'login';
+      const isReg = authMode === 'register';
+      document.querySelectorAll('[data-auth-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.authTab === authMode);
+      });
+      dom('auth-title').textContent = isReg ? 'Criar conta no TACOBLOX' : 'Entrar no TACOBLOX';
+      dom('btn-auth-submit').textContent = isReg ? 'Criar conta' : 'Entrar';
+      dom('auth-confirm-wrap').classList.toggle('hidden', !isReg);
+      dom('auth-rules').classList.toggle('hidden', !isReg);
+      dom('auth-password').setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+      dom('auth-error').classList.add('hidden');
+    };
+
+    const openAuth = (mode, hint, after) => {
+      if (!canSyncCloud()) {
+        toast('⚠️ As contas só funcionam com o servidor online.');
+        return;
+      }
+      authAfter = typeof after === 'function' ? after : null;
+      setAuthMode(mode || 'login');
+      const hintEl = dom('auth-hint');
+      hintEl.textContent = hint || '';
+      hintEl.classList.toggle('hidden', !hint);
+      dom('auth-password').value = '';
+      dom('auth-password2').value = '';
+      dom('auth-modal').classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      setTimeout(() => {
+        const u = dom('auth-username');
+        if (u) u.focus();
+      }, 30);
+    };
+
+    const closeAuth = () => {
+      authAfter = null;
+      dom('auth-modal').classList.add('hidden');
+      refreshBodyLock();
+    };
+
+    const submitAuth = async (ev) => {
+      ev.preventDefault();
+      const username = dom('auth-username').value.trim();
+      const password = dom('auth-password').value;
+      const errEl = dom('auth-error');
+      const showErr = (m) => {
+        errEl.textContent = m;
+        errEl.classList.remove('hidden');
+      };
+      errEl.classList.add('hidden');
+      if (!/^[a-zA-Z0-9_.-]{3,20}$/.test(username)) {
+        showErr('Nome de usuário inválido: use de 3 a 20 letras, números, _ . ou -.');
+        return;
+      }
+      if (password.length < 6) {
+        showErr('A senha precisa ter pelo menos 6 caracteres.');
+        return;
+      }
+      if (authMode === 'register' && password !== dom('auth-password2').value) {
+        showErr('As senhas não são iguais.');
+        return;
+      }
+
+      const btn = dom('btn-auth-submit');
+      btn.disabled = true;
+      const wasRegister = authMode === 'register';
+      try {
+        const data = await api('POST', wasRegister ? '/api/auth/register' : '/api/auth/login', { username, password });
+        const after = authAfter;
+        closeAuth();
+        setCurrentUser(data.user, data.likedIds);
+        toast(wasRegister
+          ? '🎉 Conta criada! Boas-vindas, ' + data.user.username + '!'
+          : '👋 Olá de novo, ' + data.user.username + '!');
+        if (after) after();
+      } catch (err) {
+        showErr((err && err.message) || 'Não foi possível entrar agora. Tente de novo.');
+      } finally {
+        btn.disabled = false;
+        dom('auth-password').value = '';
+        dom('auth-password2').value = '';
+      }
+    };
+
+    const logout = async () => {
+      try { await api('POST', '/api/auth/logout', {}); } catch { /* Sai localmente mesmo assim */ }
+      setCurrentUser(null, []);
+      toast('👋 Você saiu da sua conta.');
+    };
+
+    // =========================================================================
+    // 8. RENDERIZAÇÃO RÁPIDA DA VITRINE (CRIAÇÕES)
+    // =========================================================================
+    const getSortedFilteredGames = () => {
+      if (gamesIndexDirty) rebuildGameIndex();
+      const query = (dom('search-input')?.value || '').trim().toLowerCase();
+      if (!query && activeFilter === 'all') return rankedGames;
+
+      const out = [];
+      for (let i = 0; i < rankedGames.length; i++) {
+        const g = rankedGames[i];
+        if (activeFilter === 'mine' && g.authorUid !== currentUid) continue;
+        if (query && !g._searchText.includes(query)) continue;
+        out.push(g);
+      }
+      return out;
+    };
+
+    const updateCardStats = (g) => {
+      const card = cardNodes.get(g.id);
+      if (!card) return;
+      const vEl = card.querySelector('[data-role="views"]');
+      const lEl = card.querySelector('[data-role="likes"]');
+      if (vEl) vEl.textContent = '👁️ ' + g.views;
+      if (lEl) lEl.textContent = '❤️ ' + g.likes;
+    };
+
+    const renderGames = () => {
+      const grid = dom('games-grid');
+      const navCount = dom('nav-count');
+      const secCount = dom('section-count');
+      if (!grid) return;
+
+      if (navCount) navCount.textContent = String(games.length);
+      if (secCount) secCount.textContent = String(games.length);
+
+      if (isLoading) {
+        lastRenderKey = 'loading';
+        cardNodes.clear();
+        const box = createEl('div', 'empty-state');
+        box.appendChild(createEl('div', 'empty-ico', '⏳'));
+        box.appendChild(createEl('h3', '', 'Carregando CRIAÇÕES...'));
+        box.appendChild(createEl('p', '', 'Buscando jogos feitos por pessoas reais.'));
+        grid.replaceChildren(box);
+        return;
+      }
+
+      if (games.length === 0) {
+        lastRenderKey = 'empty';
+        cardNodes.clear();
+        const box = createEl('div', 'empty-state');
+        box.appendChild(createEl('div', 'empty-ico', '🚀'));
+        box.appendChild(createEl('h3', '', 'Nenhum jogo criado ainda!'));
+        box.appendChild(createEl('p', '', 'Aqui só aparecem criações reais feitas por pessoas — zero bots! Seja a primeira pessoa a criar e publicar no botão +.'));
+        const cta = createEl('button', 'btn btn-accent', '➕ Criar o primeiro jogo');
+        cta.type = 'button';
+        cta.addEventListener('click', () => openStudio());
+        box.appendChild(cta);
+        grid.replaceChildren(box);
+        return;
+      }
+
+      const list = getSortedFilteredGames();
+      if (list.length === 0) {
+        lastRenderKey = 'empty-search';
+        cardNodes.clear();
+        const box = createEl('div', 'empty-state');
+        box.appendChild(createEl('div', 'empty-ico', '🔎'));
+        box.appendChild(createEl('h3', '', 'Nenhum jogo encontrado'));
+        box.appendChild(createEl('p', '', 'Tente outro termo de busca ou volte para o filtro "Todos".'));
+        const resetBtn = createEl('button', 'btn-ui', 'Mostrar todos');
+        resetBtn.type = 'button';
+        resetBtn.addEventListener('click', () => {
+          activeFilter = 'all';
+          visibleGamesLimit = RENDER_BATCH_SIZE;
+          dom('search-input').value = '';
+          document.querySelectorAll('.filter-pill').forEach((p) => {
+            p.classList.toggle('active', p.dataset.filter === 'all');
+          });
+          renderGames();
+        });
+        box.appendChild(resetBtn);
+        grid.replaceChildren(box);
+        return;
+      }
+
+      const totalMatches = list.length;
+      const shownList = totalMatches > visibleGamesLimit ? list.slice(0, visibleGamesLimit) : list;
+      const query = (dom('search-input')?.value || '').trim().toLowerCase();
+      const sigParts = [activeFilter, query, visibleGamesLimit, totalMatches];
+      for (let i = 0; i < shownList.length; i++) {
+        const g = shownList[i];
+        const r = rankMap.get(g.id) || 99;
+        sigParts.push(g.id + ':' + r + ':' + g.title + ':' + g.description + ':' + g.author + ':' + g.emoji + ':' + g.color + ':' + (g._hasBlocks ? '1' : '0'));
+      }
+      const nextRenderKey = sigParts.join('|');
+      if (nextRenderKey === lastRenderKey && cardNodes.size === shownList.length) {
+        for (let i = 0; i < shownList.length; i++) updateCardStats(shownList[i]);
+        return;
+      }
+      lastRenderKey = nextRenderKey;
+      cardNodes.clear();
+
+      const frag = document.createDocumentFragment();
+      shownList.forEach((g) => {
+        const rank = rankMap.get(g.id) || 99;
+        const card = createEl('article', 'game-card');
+        card.dataset.gameId = g.id;
+        if (rank === 1) card.classList.add('rank-1');
+        else if (rank === 2) card.classList.add('rank-2');
+        else if (rank === 3) card.classList.add('rank-3');
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', 'Jogar ' + g.title);
+
+        const thumb = createEl('div', 'card-thumb');
+        const bgCol = safeColor(g.color, '#4C5BFF');
+        thumb.style.background = 'linear-gradient(135deg, ' + bgCol + ' 0%, #1E1B4B 130%)';
+        thumb.appendChild(createEl('span', 'card-emoji', g.emoji || '🎮'));
+
+        if (rank === 1) {
+          thumb.appendChild(createEl('span', 'rank-ribbon', '👑 #1 SUPER DESTAQUE'));
+        } else if (rank === 2 || rank === 3) {
+          thumb.appendChild(createEl('span', 'rank-ribbon r' + rank, '🔥 #' + rank + ' EM ALTA'));
+        }
+
+        if (g._hasBlocks) {
+          thumb.appendChild(createEl('span', 'blocks-chip', '🧩 Blocos'));
+        }
+
+        const body = createEl('div', 'card-body');
+        body.appendChild(createEl('h3', 'card-title', g.title));
+        body.appendChild(createEl('p', 'card-desc', g.description || 'Clique para jogar e curtir esta criação!'));
+
+        const footer = createEl('div', 'card-footer');
+        footer.appendChild(createEl('span', 'card-author', 'por ' + g.author));
+        const stats = createEl('div', 'card-stats');
+        const vSpan = createEl('span', '', '👁️ ' + g.views);
+        vSpan.dataset.role = 'views';
+        const lSpan = createEl('span', '', '❤️ ' + g.likes);
+        lSpan.dataset.role = 'likes';
+        stats.append(vSpan, lSpan);
+        footer.appendChild(stats);
+        body.appendChild(footer);
+
+        card.append(thumb, body);
+        cardNodes.set(g.id, card);
+        frag.appendChild(card);
+      });
+
+      if (totalMatches > shownList.length) {
+        const moreWrap = createEl('div', 'load-more-wrap');
+        const remaining = totalMatches - shownList.length;
+        const moreBtn = createEl('button', 'btn-ui', '➕ Carregar mais jogos (' + remaining + ' restantes)');
+        moreBtn.type = 'button';
+        moreBtn.addEventListener('click', () => {
+          visibleGamesLimit += RENDER_BATCH_SIZE;
+          renderGames();
+        });
+        moreWrap.appendChild(moreBtn);
+        frag.appendChild(moreWrap);
+      }
+
+      grid.replaceChildren(frag);
+    };
+
+    // =========================================================================
+    // 9. ESTÚDIO SCRATCH DE HTML, TACOBOT E PALCO
+    // =========================================================================
+    const getCurrentCode = () => {
+      if (!codeEditedManually && studioBlocks.length > 0) {
+        const title = (dom('studio-title')?.value || '').trim() || 'Jogo TACOBLOX';
+        return compileBlocksToHtml(studioBlocks, title);
+      }
+      return dom('html-editor')?.value || '';
+    };
+
+    const updateCodeSizePill = (codeText) => {
+      const pill = dom('code-size-pill');
+      if (!pill) return;
+      const raw = codeText !== undefined ? String(codeText) : getCurrentCode();
+      const kb = Math.ceil(getByteSize(raw) / 1024);
+      pill.textContent = kb + ' / ' + MAX_CODE_KB + ' KB';
+      pill.classList.remove('warn', 'full');
+      if (kb > MAX_CODE_KB) pill.classList.add('full');
+      else if (kb > MAX_CODE_KB * 0.78) pill.classList.add('warn');
+    };
+
+    const updateSaveNewButton = () => {
+      const btn = dom('btn-save-new');
+      if (!btn) return;
+      const g = editingGameId ? getGameById(editingGameId) : null;
+      const canEdit = Boolean(g && g.authorUid === currentUid && !forceSaveAsNew);
+      btn.classList.toggle('hidden', !canEdit);
+      dom('studio-heading').textContent = canEdit ? 'Editando: ' + g.title : 'Novo Jogo TACOBLOX';
+    };
+
+    const setTacoBot = (kind, message, showMs, elapsedMs, fromCache = false) => {
+      const box = dom('tacobot-box');
+      const st = dom('tacobot-status');
+      const tm = dom('tacobot-time');
+      const msg = dom('tacobot-msg');
+      if (!box || !st || !msg) return;
+
+      box.className = 'tacobot-box';
+      if (kind === 'ok') {
+        box.classList.add('ok');
+        st.textContent = 'TacoBot Rodando!';
+      } else if (kind === 'saved') {
+        box.classList.add('ok');
+        st.textContent = 'TacoBot Salvou!';
+      } else if (kind === 'running') {
+        box.classList.add('running');
+        st.textContent = 'TacoBot Executando...';
+      } else if (kind === 'error') {
+        box.classList.add('error');
+        st.textContent = 'TacoBot achou um erro';
+      } else {
+        st.textContent = 'TacoBot Pronto';
+      }
+      msg.textContent = message;
+
+      if (tm) {
+        if (showMs && typeof elapsedMs === 'number') {
+          tm.textContent = (fromCache ? '⚡ ' : '') + Math.max(0, Math.round(elapsedMs)) + 'ms';
+          tm.classList.remove('hidden');
+        } else {
+          tm.classList.add('hidden');
+        }
+      }
+    };
+
+    const clearStage = () => {
+      releaseFrame(stageFrameRef);
+      stageFrameRef = null;
+      stageRunChannel = '';
+      stageHasError = false;
+      const wrap = dom('stage-wrap');
+      if (!wrap) return;
+      wrap.classList.remove('running-flash');
+      const ph = createEl('div', 'stage-placeholder');
+      ph.append(createEl('div', '', '🎮'), createEl('div', '', 'Seu jogo aparece aqui ao vivo!'));
+      wrap.replaceChildren(ph);
+    };
+
+    const runStage = (codeOverride = null) => {
+      const wrap = dom('stage-wrap');
+      if (!wrap) return { started: false, elapsedMs: 0, fromCache: false };
+      const code = codeOverride !== null ? codeOverride : getCurrentCode();
+      lastCompiledHtml = code;
+      stageDirty = false;
+      stageHasError = false;
+      updateCodeSizePill(code);
+
+      if (!code.trim()) {
+        clearStage();
+        return { started: false, elapsedMs: 0, fromCache: false };
+      }
+
+      const v = validateHtml(code);
+      if (!v.ok) {
+        setTacoBot('error', v.msg, false);
+        clearStage();
+        return { started: false, elapsedMs: 0, fromCache: false };
+      }
+
+      const t0 = performance.now();
+      releaseFrame(stageFrameRef);
+      stageRunChannel = uid('stg');
+      const built = buildRunnerSrcdoc(code, stageRunChannel);
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-forms allow-pointer-lock');
+      frame.setAttribute('title', 'Palco de execução do TACOBLOX');
+      frame.srcdoc = built.html;
+      stageFrameRef = frame;
+      wrap.replaceChildren(frame);
+      wrap.classList.add('running-flash');
+
+      const elapsedMs = performance.now() - t0;
+      const fastHit = built.fromCache || lastCompileCached;
+      setTacoBot('ok', 'Código HTML em execução no palco!', true, elapsedMs, fastHit);
+      return { started: true, elapsedMs, fromCache: fastHit };
+    };
+
+    const scheduleCompile = (delayMs = 140) => {
+      if (codeEditedManually) return;
+      clearTimeout(compileTimer);
+      compileTimer = setTimeout(() => {
+        const title = (dom('studio-title')?.value || '').trim() || 'Jogo TACOBLOX';
+        const compiled = studioBlocks.length > 0 ? compileBlocksToHtml(studioBlocks, title) : '';
+        if (compiled === lastCompiledHtml) return;
+        const codePane = dom('code-pane');
+        if (codePane && !codePane.classList.contains('hidden')) {
+          dom('html-editor').value = compiled;
+          updateCodeSizePill(compiled);
+        }
+        const stageHiddenOnMobile = window.innerWidth <= 1024 && dom('studio-grid').dataset.mtab !== 'stage';
+        if (stageHiddenOnMobile) {
+          lastCompiledHtml = compiled;
+          stageDirty = Boolean(compiled);
+          return;
+        }
+        runStage(compiled);
+      }, delayMs);
+    };
+
+    const setDesktopMode = (mode) => {
+      studioMode = mode;
+      const blocksPane = dom('blocks-pane');
+      const codePane = dom('code-pane');
+      if (window.innerWidth > 1024) {
+        blocksPane.classList.toggle('hidden', mode === 'code');
+        codePane.classList.toggle('hidden', mode === 'blocks');
+      } else {
+        blocksPane.classList.remove('hidden');
+        codePane.classList.remove('hidden');
+      }
+      document.querySelectorAll('.desktop-modes .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+      if (mode === 'code' || mode === 'split') {
+        if (!codeEditedManually && studioBlocks.length > 0) {
+          const compiled = getCurrentCode();
+          dom('html-editor').value = compiled;
+          updateCodeSizePill(compiled);
+        }
+      }
+    };
+
+    const setMobileTab = (tab) => {
+      const grid = dom('studio-grid');
+      if (!grid) return;
+      grid.dataset.mtab = tab;
+      document.querySelectorAll('.mobile-tabs .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mtab === tab);
+      });
+      if (tab === 'code' && !codeEditedManually && studioBlocks.length > 0) {
+        const compiled = getCurrentCode();
+        dom('html-editor').value = compiled;
+        updateCodeSizePill(compiled);
+      }
+      if (tab === 'stage' && stageDirty) {
+        runStage(lastCompiledHtml);
+      }
+    };
+
+    const syncStudioLayout = () => {
+      if (window.innerWidth > 1024) {
+        dom('blocks-pane').classList.toggle('hidden', studioMode === 'code');
+        dom('code-pane').classList.toggle('hidden', studioMode === 'blocks');
+        if (stageDirty) runStage(lastCompiledHtml);
+      } else {
+        // No celular as abas (CSS) controlam o que aparece
+        dom('blocks-pane').classList.remove('hidden');
+        dom('code-pane').classList.remove('hidden');
+      }
+    };
+
+    const renderPalette = () => {
+      const pane = dom('palette-pane');
+      if (!pane) return;
+      const frag = document.createDocumentFragment();
+      CATEGORIES.forEach((cat) => {
+        frag.appendChild(createEl('div', 'cat-header', cat.icon + ' ' + cat.name));
+        cat.blocks.forEach((blk) => {
+          const btn = createEl('button', 'palette-block');
+          btn.type = 'button';
+          btn.style.background = cat.color;
+          btn.append(createEl('span', '', blk.label), createEl('span', '', '+'));
+          btn.addEventListener('click', () => {
+            studioBlocks.push({
+              id: uid('b'),
+              type: blk.type,
+              data: cloneObj(blk.defaults)
+            });
+            blocksRevision += 1;
+            renderBlocks();
+            scheduleCompile(50);
+            toast(
+              codeEditedManually
+                ? '➕ ' + blk.label + ' (clique em "Regerar" para atualizar o HTML)'
+                : '➕ ' + blk.label
+            );
+          });
+          frag.appendChild(btn);
+        });
+      });
+      pane.replaceChildren(frag);
+    };
+
+    const renderBlocks = () => {
+      const canvas = dom('blocks-canvas');
+      const countEl = dom('blocks-count');
+      if (countEl) countEl.textContent = String(studioBlocks.length);
+      if (!canvas) return;
+
+      if (studioBlocks.length === 0) {
+        const empty = createEl('div', 'blocks-empty');
+        empty.append(
+          createEl('div', '', '👈 Clique nos blocos coloridos à esquerda para montar seu jogo!'),
+          createEl('div', '', 'Ou troque para a aba </> HTML para colar código pronto.')
+        );
+        canvas.replaceChildren(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      studioBlocks.forEach((b, idx) => {
+        const meta = BLOCK_META.get(b.type);
+        if (!meta) return;
+
+        const card = createEl('div', 'scratch-block');
+        card.style.background = meta.color;
+        card.dataset.blockId = b.id;
+        card.draggable = false;
+
+        const top = createEl('div', 'blk-top');
+        const left = createEl('div', 'blk-left');
+        const handle = createEl('span', 'drag-handle', '⋮⋮');
+        handle.title = 'Arrastar para reordenar';
+        handle.addEventListener('pointerdown', () => { card.draggable = true; });
+        left.append(handle, createEl('span', '', meta.label));
+
+        const actions = createEl('div', 'blk-actions');
+        const upBtn = createEl('button', 'blk-btn', '↑');
+        upBtn.type = 'button';
+        upBtn.title = 'Subir';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => {
+          if (idx === 0) return;
+          const moved = studioBlocks.splice(idx, 1)[0];
+          studioBlocks.splice(idx - 1, 0, moved);
+          blocksRevision += 1;
+          renderBlocks();
+          scheduleCompile(50);
+        });
+
+        const downBtn = createEl('button', 'blk-btn', '↓');
+        downBtn.type = 'button';
+        downBtn.title = 'Descer';
+        downBtn.disabled = idx === studioBlocks.length - 1;
+        downBtn.addEventListener('click', () => {
+          if (idx >= studioBlocks.length - 1) return;
+          const moved = studioBlocks.splice(idx, 1)[0];
+          studioBlocks.splice(idx + 1, 0, moved);
+          blocksRevision += 1;
+          renderBlocks();
+          scheduleCompile(50);
+        });
+
+        const dupBtn = createEl('button', 'blk-btn', '⧉');
+        dupBtn.type = 'button';
+        dupBtn.title = 'Duplicar';
+        dupBtn.addEventListener('click', () => {
+          studioBlocks.splice(idx + 1, 0, {
+            id: uid('b'),
+            type: b.type,
+            data: cloneObj(b.data)
+          });
+          blocksRevision += 1;
+          renderBlocks();
+          scheduleCompile(50);
+        });
+
+        const delBtn = createEl('button', 'blk-btn', '✕');
+        delBtn.type = 'button';
+        delBtn.title = 'Remover';
+        delBtn.addEventListener('click', () => {
+          studioBlocks.splice(idx, 1);
+          blocksRevision += 1;
+          renderBlocks();
+          scheduleCompile(50);
+        });
+
+        actions.append(upBtn, downBtn, dupBtn, delBtn);
+        top.append(left, actions);
+        card.appendChild(top);
+
+        // Campos editáveis (mantém foco intacto ao digitar!)
+        if (meta.fields && meta.fields.length > 0) {
+          const fieldsWrap = createEl('div', 'blk-fields');
+          meta.fields.forEach((f) => {
+            const lbl = createEl('label', 'blk-field');
+            lbl.appendChild(createEl('span', '', f.label + ':'));
+            let ctrl;
+
+            if (f.kind === 'select') {
+              ctrl = createEl('select', 'blk-select');
+              (f.options || []).forEach((opt) => {
+                const o = document.createElement('option');
+                o.value = opt.value;
+                o.textContent = opt.label;
+                ctrl.appendChild(o);
+              });
+              ctrl.value = String(b.data[f.key] !== undefined ? b.data[f.key] : '');
+              ctrl.addEventListener('change', () => {
+                b.data[f.key] = ctrl.value;
+                blocksRevision += 1;
+                scheduleCompile(60);
+              });
+            } else if (f.kind === 'color') {
+              ctrl = createEl('input', 'blk-color');
+              ctrl.type = 'color';
+              ctrl.value = safeColor(b.data[f.key], '#4C5BFF');
+              ctrl.addEventListener('input', () => {
+                b.data[f.key] = ctrl.value;
+                blocksRevision += 1;
+                scheduleCompile(140);
+              });
+            } else if (f.kind === 'number') {
+              ctrl = createEl('input', 'blk-input');
+              ctrl.type = 'number';
+              ctrl.style.width = '68px';
+              if (f.min !== undefined) ctrl.min = String(f.min);
+              if (f.max !== undefined) ctrl.max = String(f.max);
+              ctrl.value = String(b.data[f.key] !== undefined ? b.data[f.key] : 0);
+              ctrl.addEventListener('input', () => {
+                b.data[f.key] = ctrl.value;
+                blocksRevision += 1;
+                scheduleCompile(160);
+              });
+            } else {
+              ctrl = createEl('input', f.wide ? 'blk-input wide' : 'blk-input');
+              ctrl.type = 'text';
+              ctrl.value = String(b.data[f.key] !== undefined ? b.data[f.key] : '');
+              ctrl.addEventListener('input', () => {
+                b.data[f.key] = ctrl.value;
+                blocksRevision += 1;
+                scheduleCompile(160);
+              });
+            }
+
+            lbl.appendChild(ctrl);
+            fieldsWrap.appendChild(lbl);
+          });
+          card.appendChild(fieldsWrap);
+        }
+
+        // Drag and drop somente pela alça
+        card.addEventListener('dragstart', (ev) => {
+          if (!card.draggable) { ev.preventDefault(); return; }
+          draggedBlockId = b.id;
+          card.classList.add('dragging');
+          try { ev.dataTransfer.setData('text/plain', b.id); } catch { /* Ignora */ }
+        });
+        card.addEventListener('dragend', () => {
+          card.draggable = false;
+          draggedBlockId = null;
+          card.classList.remove('dragging');
+          canvas.querySelectorAll('.drag-over').forEach((n) => n.classList.remove('drag-over'));
+        });
+        card.addEventListener('dragover', (ev) => {
+          if (!draggedBlockId || draggedBlockId === b.id) return;
+          ev.preventDefault();
+          card.classList.add('drag-over');
+        });
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('drag-over');
+        });
+        card.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          card.classList.remove('drag-over');
+          const fromId = draggedBlockId;
+          if (!fromId || fromId === b.id) return;
+          const fromIdx = studioBlocks.findIndex((x) => x.id === fromId);
+          const toIdx = studioBlocks.findIndex((x) => x.id === b.id);
+          if (fromIdx < 0 || toIdx < 0) return;
+          const moved = studioBlocks.splice(fromIdx, 1)[0];
+          studioBlocks.splice(toIdx, 0, moved);
+          draggedBlockId = null;
+          blocksRevision += 1;
+          renderBlocks();
+          scheduleCompile(50);
+        });
+
+        frag.appendChild(card);
+      });
+
+      canvas.replaceChildren(frag);
+    };
+
+    const openStudio = (opts = {}) => {
+      clearTimeout(compileTimer);
+      const editGame = opts.editGame || null;
+      const remixGame = opts.remixGame || null;
+      const savedAuthor = storageGet(window.localStorage, AUTHOR_KEY) || '';
+
+      forceSaveAsNew = false;
+
+      if (editGame) {
+        editingGameId = editGame.id;
+        dom('studio-title').value = editGame.title;
+        dom('studio-author').value = editGame.author || savedAuthor;
+        dom('studio-emoji').value = editGame.emoji || '🎮';
+        dom('studio-color').value = safeColor(editGame.color, '#4C5BFF');
+        dom('studio-desc').value = editGame.description || '';
+        studioBlocks = cloneObj(editGame.blocks || []);
+        codeEditedManually = studioBlocks.length === 0;
+        dom('html-editor').value = editGame.code || '';
+        setDesktopMode(studioBlocks.length > 0 ? 'blocks' : 'code');
+      } else if (remixGame) {
+        editingGameId = null;
+        dom('studio-title').value = (remixGame.title + ' (Remix)').slice(0, 50);
+        dom('studio-author').value = savedAuthor;
+        dom('studio-emoji').value = remixGame.emoji || '🎮';
+        dom('studio-color').value = safeColor(remixGame.color, '#FF6B35');
+        dom('studio-desc').value = remixGame.description || '';
+        studioBlocks = cloneObj(remixGame.blocks || []);
+        codeEditedManually = studioBlocks.length === 0;
+        dom('html-editor').value = remixGame.code || '';
+        setDesktopMode(studioBlocks.length > 0 ? 'blocks' : 'code');
+      } else {
+        editingGameId = null;
+        dom('studio-title').value = '';
+        dom('studio-author').value = savedAuthor;
+        dom('studio-emoji').value = '🎮';
+        dom('studio-color').value = '#4C5BFF';
+        dom('studio-desc').value = '';
+        studioBlocks = [];
+        codeEditedManually = false;
+        dom('html-editor').value = '';
+        setDesktopMode('blocks');
+      }
+
+      syncAuthorField();
+      updateSaveNewButton();
+      blocksRevision += 1;
+      lastCompiledHtml = '';
+      stageDirty = false;
+      dom('manual-banner').classList.toggle('hidden', !codeEditedManually);
+      renderBlocks();
+      updateCodeSizePill(getCurrentCode());
+      setMobileTab('blocks');
+      dom('studio-modal').classList.remove('hidden');
+      document.body.classList.add('modal-open');
+
+      const initialCode = getCurrentCode();
+      if (initialCode.trim()) runStage(initialCode);
+      else {
+        clearStage();
+        setTacoBot('ready', 'Monte blocos ou cole HTML e aperte ACABEI!', false);
+      }
+    };
+
+    const closeStudio = () => {
+      clearTimeout(compileTimer);
+      clearStage();
+      dom('studio-modal').classList.add('hidden');
+      refreshBodyLock();
+    };
+
+    const handleAcabei = async (saveAsNew = false) => {
+      if (isSaving) return;
+      clearTimeout(compileTimer);
+
+      const title = (dom('studio-title').value || '').trim() || 'Jogo Sem Nome';
+      const author = canSyncCloud() && currentUser
+        ? currentUser.username
+        : ((dom('studio-author').value || '').trim() || 'Criador Anônimo');
+      const emoji = cutChars((dom('studio-emoji').value || '').trim(), 8) || '🎮';
+      const color = safeColor(dom('studio-color').value, '#4C5BFF');
+      const description = (dom('studio-desc').value || '').trim().slice(0, 110);
+      if (!canSyncCloud()) storageSet(window.localStorage, AUTHOR_KEY, author);
+
+      // Mantém blocos e editor sincronizados antes de validar/salvar
+      let code = '';
+      if (!codeEditedManually && studioBlocks.length > 0) {
+        code = compileBlocksToHtml(studioBlocks, title);
+        dom('html-editor').value = code;
+      } else {
+        code = dom('html-editor').value || '';
+      }
+
+      const v = validateHtml(code);
+      if (!v.ok) {
+        setTacoBot('error', v.msg, false);
+        if (window.innerWidth <= 1024) setMobileTab('stage');
+        toast('⚠️ ' + v.msg);
+        return;
+      }
+
+      // Com o servidor online, publicar exige uma conta
+      if (canSyncCloud() && !currentUser) {
+        openAuth('login', 'Entre ou crie uma conta para publicar seu jogo. Seu trabalho continua aqui no estúdio!', () => handleAcabei(saveAsNew));
+        return;
+      }
+
+      isSaving = true;
+      const acabeiBtn = dom('btn-acabei');
+      const saveNewBtn = dom('btn-save-new');
+      if (acabeiBtn) acabeiBtn.disabled = true;
+      if (saveNewBtn) saveNewBtn.disabled = true;
+
+      try {
+        if (window.innerWidth <= 1024) setMobileTab('stage');
+        setTacoBot('running', 'Executando "' + title + '" e salvando...', false);
+
+        // Execução imediata pelo TacoBot
+        const runRes = runStage(code);
+
+        // Aguarda autenticação inicial caso ainda esteja concluindo
+        await authReadyPromise;
+
+        const existing = (!saveAsNew && editingGameId) ? getGameById(editingGameId) : null;
+        const canUpdateExisting = Boolean(existing && existing.authorUid === currentUid && !forceSaveAsNew);
+        const payload = {
+          title,
+          emoji,
+          color,
+          description,
+          code,
+          blocks: codeEditedManually ? [] : cloneObj(studioBlocks)
+        };
+
+        const upsertInMemory = (gameObj) => {
+          const idx = games.findIndex((x) => x.id === gameObj.id);
+          if (idx >= 0) games[idx] = gameObj;
+          else games.push(gameObj);
+          gamesIndexDirty = true;
+          renderGames();
+        };
+
+        let savedLocation = 'local';
+        if (canSyncCloud()) {
+          try {
+            const data = canUpdateExisting
+              ? await api('PUT', '/api/games/' + encodeURIComponent(existing.id), payload)
+              : await api('POST', '/api/games', payload);
+            const saved = normalizeGame(data.game.id, data.game);
+            upsertInMemory(saved);
+            editingGameId = saved.id;
+            forceSaveAsNew = false;
+            savedLocation = 'cloud';
+          } catch (err) {
+            if (err && err.status === 401) {
+              setCurrentUser(null, []);
+              openAuth('login', 'Sua sessão expirou. Entre de novo para publicar.', () => handleAcabei(saveAsNew));
+            } else {
+              const why = (err && err.message) || 'erro desconhecido';
+              setTacoBot('error', 'Não foi possível salvar (' + why + '). Seu jogo continua aqui; tente de novo.', false);
+              toast('⚠️ Não foi possível salvar agora.');
+            }
+            return;
+          }
+        } else {
+          const targetId = canUpdateExisting ? existing.id : uid('game');
+          const localGame = normalizeGame(targetId, Object.assign({}, payload, {
+            author,
+            authorUid: currentUid,
+            createdByHuman: true,
+            isBot: false,
+            views: canUpdateExisting ? existing.views : 0,
+            likes: canUpdateExisting ? existing.likes : 0,
+            createdAt: canUpdateExisting ? existing.createdAt : Date.now(),
+            updatedAt: Date.now()
+          }));
+          upsertInMemory(localGame);
+          editingGameId = targetId;
+          forceSaveAsNew = false;
+          scheduleSaveLocalGames();
+        }
+
+        updateSaveNewButton();
+
+        if (!stageHasError) {
+          const where = savedLocation === 'cloud' ? 'publicado em CRIAÇÕES!' : 'salvo neste dispositivo!';
+          setTacoBot('saved', '"' + title + '" está rodando e foi ' + where, true, runRes.elapsedMs, runRes.fromCache);
+          launchConfetti();
+        }
+        toast('✅ "' + title + '" executado e salvo!');
+      } finally {
+        isSaving = false;
+        if (acabeiBtn) acabeiBtn.disabled = false;
+        if (saveNewBtn) saveNewBtn.disabled = false;
+      }
+    };
+
+    // =========================================================================
+    // 10. PLAYER MODAL
+    // =========================================================================
+    const syncOpenPlayer = () => {
+      if (!currentPlayingId) return;
+      const g = getGameById(currentPlayingId);
+      if (!g) return;
+      const rank = rankMap.get(g.id) || 0;
+      const liked = likedSet.has(g.id);
+      const isOwner = g.authorUid === currentUid;
+
+      dom('player-emoji').textContent = g.emoji || '🎮';
+      dom('player-title').textContent = g.title;
+      dom('player-rank').textContent = rank > 0 ? '#' + rank + ' Ranking' : 'Novo';
+      dom('player-sub').textContent = 'por ' + g.author + ' • 👁️ ' + g.views + ' • ❤️ ' + g.likes;
+      dom('btn-player-like').textContent = (liked ? '❤️ Curtido (' : '🤍 Curtir (') + g.likes + ')';
+      dom('btn-player-edit').classList.toggle('hidden', !isOwner);
+      dom('btn-player-delete').classList.toggle('hidden', !isOwner);
+    };
+
+    const mountPlayerIframe = (code) => {
+      releaseFrame(playerFrameRef);
+      playerRunChannel = uid('ply');
+      const errBar = dom('player-err');
+      errBar.classList.add('hidden');
+      errBar.textContent = '';
+
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts allow-modals allow-forms allow-pointer-lock');
+      frame.setAttribute('title', 'Executando jogo do TACOBLOX');
+      frame.srcdoc = buildRunnerSrcdoc(code, playerRunChannel).html;
+      playerFrameRef = frame;
+      dom('player-stage').replaceChildren(frame);
+    };
+
+    const showPlayerError = (text) => {
+      const errBar = dom('player-err');
+      errBar.textContent = text;
+      errBar.classList.remove('hidden');
+    };
+
+    const openPlayer = async (gameId) => {
+      const g = getGameById(gameId);
+      if (!g) return;
+      currentPlayingId = g.id;
+      dom('player-code-view').classList.add('hidden');
+      dom('player-err').classList.add('hidden');
+      dom('player-code-pre').textContent = g.code || '';
+      dom('player-modal').classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      syncOpenPlayer();
+
+      let game = g;
+      if (!game._full) {
+        releaseFrame(playerFrameRef);
+        playerFrameRef = null;
+        dom('player-stage').replaceChildren(createEl('div', 'stage-placeholder', '⏳ Carregando jogo...'));
+        try {
+          game = await ensureFullGame(g);
+        } catch {
+          if (currentPlayingId === g.id) {
+            dom('player-stage').replaceChildren();
+            showPlayerError('⚠️ Não foi possível carregar este jogo agora. Feche e tente de novo.');
+          }
+          return;
+        }
+        if (currentPlayingId !== g.id) return; // Player foi fechado ou trocado
+        dom('player-code-pre').textContent = game.code;
+      }
+
+      if (!viewedSet.has(game.id)) {
+        viewedSet.add(game.id);
+        saveJsonSet(window.sessionStorage, VIEWED_SESSION_KEY, viewedSet);
+        game.views += 1;
+        if (rebuildGameIndex()) renderGames();
+        else updateCardStats(game);
+
+        if (canSyncCloud()) {
+          api('POST', '/api/games/' + encodeURIComponent(game.id) + '/view', {}).catch(() => {});
+        } else {
+          scheduleSaveLocalGames();
+        }
+      }
+
+      syncOpenPlayer();
+      mountPlayerIframe(game.code);
+    };
+
+    // Pega o jogo aberto no player com o código completo
+    const getPlayingFull = async () => {
+      const g = getGameById(currentPlayingId);
+      if (!g) return null;
+      try {
+        return await ensureFullGame(g);
+      } catch {
+        toast('⚠️ Não foi possível carregar este jogo agora.');
+        return null;
+      }
+    };
+
+    const closePlayer = () => {
+      currentPlayingId = null;
+      releaseFrame(playerFrameRef);
+      playerFrameRef = null;
+      playerRunChannel = '';
+      dom('player-stage').replaceChildren();
+      dom('player-modal').classList.add('hidden');
+      refreshBodyLock();
+    };
+
+    const downloadGame = (g) => {
+      try {
+        const slug = String(g.title || 'jogo-tacoblox')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'jogo-tacoblox';
+        const blob = new Blob([g.code], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = slug + '.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('⬇️ Baixando ' + slug + '.html');
+      } catch {
+        toast('⚠️ Não foi possível baixar o arquivo.');
+      }
+    };
+
+    // =========================================================================
+    // 11. CONFIRMAÇÃO, TEMA, POSTMESSAGE E EVENTOS
+    // =========================================================================
+    const openConfirm = ({ title, message, yesText, onYes }) => {
+      dom('confirm-title').textContent = title || 'Confirmar';
+      dom('confirm-msg').textContent = message || '';
+      dom('btn-confirm-yes').textContent = yesText || 'Confirmar';
+      confirmYesHandler = typeof onYes === 'function' ? onYes : null;
+      dom('confirm-modal').classList.remove('hidden');
+    };
+
+    const closeConfirm = () => {
+      confirmYesHandler = null;
+      dom('confirm-modal').classList.add('hidden');
+    };
+
+    const applyTheme = (theme) => {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      storageSet(window.localStorage, THEME_KEY, next);
+      const btn = dom('btn-theme');
+      if (btn) btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    };
+
+    const bindEvents = () => {
+      // Welcome modal
+      dom('btn-enter-site').addEventListener('click', () => {
+        dom('welcome-modal').classList.add('hidden');
+        refreshBodyLock();
+      });
+
+      // Conta: entrar / criar conta / sair
+      dom('btn-account').addEventListener('click', () => {
+        if (!currentUser) {
+          openAuth('login');
+          return;
+        }
+        openConfirm({
+          title: 'Sua conta',
+          message: 'Você está conectado como "' + currentUser.username + '". Deseja sair da conta?',
+          yesText: 'Sair',
+          onYes: logout
+        });
+      });
+      document.querySelectorAll('[data-auth-tab]').forEach((b) => {
+        b.addEventListener('click', () => setAuthMode(b.dataset.authTab));
+      });
+      dom('auth-form').addEventListener('submit', submitAuth);
+      dom('btn-auth-cancel').addEventListener('click', closeAuth);
+
+      // Navegação principal
+      const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+      dom('brand-home').addEventListener('click', scrollTop);
+      dom('brand-home').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); scrollTop(); }
+      });
+
+      dom('btn-criasoes').addEventListener('click', () => {
+        dom('criasoes-section').scrollIntoView({ behavior: 'smooth' });
+      });
+      dom('btn-new-game').addEventListener('click', () => openStudio());
+      dom('btn-hero-create').addEventListener('click', () => openStudio());
+      dom('btn-theme').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+      dom('btn-reconnect').addEventListener('click', () => {
+        authReadyPromise = initServer();
+      });
+
+      // Delegação única na grade de jogos (alta performance)
+      const grid = dom('games-grid');
+      grid.addEventListener('click', (ev) => {
+        const card = ev.target.closest('.game-card');
+        if (card && card.dataset.gameId) openPlayer(card.dataset.gameId);
+      });
+      grid.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        const card = ev.target.closest('.game-card');
+        if (card && card.dataset.gameId) {
+          ev.preventDefault();
+          openPlayer(card.dataset.gameId);
+        }
+      });
+
+      // Busca com debounce leve e filtros
+      dom('search-input').addEventListener('input', (ev) => {
+        clearTimeout(searchTimer);
+        visibleGamesLimit = RENDER_BATCH_SIZE;
+        if (!ev.target.value.trim()) {
+          renderGames();
+          return;
+        }
+        searchTimer = setTimeout(renderGames, 60);
+      });
+
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeFilter = pill.dataset.filter || 'all';
+          visibleGamesLimit = RENDER_BATCH_SIZE;
+          document.querySelectorAll('.filter-pill').forEach((p) => {
+            p.classList.toggle('active', p === pill);
+          });
+          renderGames();
+        });
+      });
+
+      // Estúdio: abas desktop/mobile e fechamento
+      dom('btn-studio-close').addEventListener('click', closeStudio);
+      dom('studio-title').addEventListener('input', () => scheduleCompile(180));
+      document.querySelectorAll('.desktop-modes .tab-btn').forEach((b) => {
+        b.addEventListener('click', () => setDesktopMode(b.dataset.mode || 'blocks'));
+      });
+      document.querySelectorAll('.mobile-tabs .tab-btn').forEach((b) => {
+        b.addEventListener('click', () => setMobileTab(b.dataset.mtab || 'blocks'));
+      });
+      window.addEventListener('resize', syncStudioLayout, { passive: true });
+
+      // Editor HTML manual (proteção contra sobrescrever)
+      const htmlEd = dom('html-editor');
+      htmlEd.addEventListener('input', () => {
+        if (!codeEditedManually) {
+          codeEditedManually = true;
+          dom('manual-banner').classList.remove('hidden');
+        }
+        clearTimeout(codeSizeTimer);
+        codeSizeTimer = setTimeout(() => updateCodeSizePill(htmlEd.value), 120);
+      });
+
+      // Regerar HTML a partir dos blocos
+      const regenFromBlocks = () => {
+        const doRegen = () => {
+          clearTimeout(compileTimer);
+          codeEditedManually = false;
+          blocksRevision += 1;
+          dom('manual-banner').classList.add('hidden');
+          const t = (dom('studio-title')?.value || '').trim() || 'Jogo TACOBLOX';
+          const html = studioBlocks.length > 0 ? compileBlocksToHtml(studioBlocks, t) : '';
+          dom('html-editor').value = html;
+          updateCodeSizePill(html);
+          lastCompiledHtml = html;
+          stageDirty = false;
+          runStage(html);
+          toast('🔁 HTML atualizado a partir dos blocos!');
+        };
+        if (codeEditedManually) {
+          openConfirm({
+            title: 'Regerar a partir dos blocos?',
+            message: 'Isso vai substituir suas alterações manuais no código HTML.',
+            yesText: 'Regerar',
+            onYes: doRegen
+          });
+        } else {
+          doRegen();
+        }
+      };
+      dom('btn-regen-code').addEventListener('click', regenFromBlocks);
+      dom('btn-manual-regen').addEventListener('click', regenFromBlocks);
+
+      // Limpar blocos/código
+      dom('btn-clear-blocks').addEventListener('click', () => {
+        openConfirm({
+          title: 'Limpar tudo?',
+          message: 'Deseja remover todos os blocos e limpar o código deste jogo?',
+          yesText: 'Limpar',
+          onYes: () => {
+            clearTimeout(compileTimer);
+            studioBlocks = [];
+            blocksRevision += 1;
+            compileCache.clear();
+            codeEditedManually = false;
+            dom('manual-banner').classList.add('hidden');
+            htmlEd.value = '';
+            updateCodeSizePill('');
+            lastCompiledHtml = '';
+            stageDirty = false;
+            renderBlocks();
+            clearStage();
+            setTacoBot('ready', 'Tudo limpo! Adicione novos blocos ou cole HTML.', false);
+          }
+        });
+      });
+
+      // Palco & TacoBot
+      dom('btn-test').addEventListener('click', () => {
+        clearTimeout(compileTimer);
+        if (window.innerWidth <= 1024) setMobileTab('stage');
+        const code = getCurrentCode();
+        if (!codeEditedManually && studioBlocks.length > 0) htmlEd.value = code;
+        runStage(code);
+      });
+      dom('btn-stop').addEventListener('click', () => {
+        clearTimeout(compileTimer);
+        clearStage();
+        setTacoBot('ready', 'Execução parada. Clique em Testar ou ACABEI para rodar novamente.', false);
+      });
+      dom('btn-acabei').addEventListener('click', () => handleAcabei(false));
+      dom('btn-save-new').addEventListener('click', () => handleAcabei(true));
+
+      // Player Modal
+      dom('btn-player-close').addEventListener('click', closePlayer);
+      dom('player-modal').addEventListener('click', (ev) => {
+        if (ev.target === dom('player-modal')) closePlayer();
+      });
+      dom('btn-player-restart').addEventListener('click', async () => {
+        const g = await getPlayingFull();
+        if (!g) return;
+        dom('player-code-view').classList.add('hidden');
+        mountPlayerIframe(g.code);
+      });
+      dom('btn-player-inside').addEventListener('click', () => {
+        dom('player-code-view').classList.toggle('hidden');
+      });
+      dom('btn-copy-code').addEventListener('click', () => {
+        const ok = copyTextFallback(dom('player-code-pre').textContent || '');
+        toast(ok ? '📋 Código copiado!' : '⚠️ Não foi possível copiar.');
+      });
+      dom('btn-player-remix').addEventListener('click', async () => {
+        const g = await getPlayingFull();
+        if (!g) return;
+        closePlayer();
+        openStudio({ remixGame: g });
+        toast('🧩 Remix aberto! Modifique e aperte ACABEI.');
+      });
+      dom('btn-player-edit').addEventListener('click', async () => {
+        const g = await getPlayingFull();
+        if (!g || g.authorUid !== currentUid) return;
+        closePlayer();
+        openStudio({ editGame: g });
+      });
+      dom('btn-player-download').addEventListener('click', async () => {
+        const g = await getPlayingFull();
+        if (g) downloadGame(g);
+      });
+
+      // Curtir com rollback em falha
+      dom('btn-player-like').addEventListener('click', async () => {
+        const g = getGameById(currentPlayingId);
+        if (!g || likingIds.has(g.id)) return;
+        if (canSyncCloud() && !currentUser) {
+          openAuth('login', 'Entre na sua conta para curtir os jogos da comunidade!');
+          return;
+        }
+        const wasLiked = likedSet.has(g.id);
+        const delta = wasLiked ? -1 : 1;
+
+        const refreshLikeUi = (game) => {
+          syncOpenPlayer();
+          if (rebuildGameIndex()) renderGames();
+          else updateCardStats(game);
+        };
+
+        if (wasLiked) likedSet.delete(g.id);
+        else likedSet.add(g.id);
+        g.likes = Math.max(0, g.likes + delta);
+        refreshLikeUi(g);
+
+        if (!canSyncCloud()) {
+          saveJsonSet(window.localStorage, LIKED_KEY, likedSet);
+          scheduleSaveLocalGames();
+          return;
+        }
+
+        likingIds.add(g.id);
+        try {
+          const data = await api('POST', '/api/games/' + encodeURIComponent(g.id) + '/like', { liked: !wasLiked });
+          const cur = getGameById(g.id) || g;
+          cur.likes = Math.max(0, Number(data.likes) || 0);
+          if (data.liked) likedSet.add(g.id);
+          else likedSet.delete(g.id);
+          refreshLikeUi(cur);
+        } catch (err) {
+          // Desfaz caso o servidor recuse
+          if (wasLiked) likedSet.add(g.id);
+          else likedSet.delete(g.id);
+          g.likes = Math.max(0, g.likes - delta);
+          refreshLikeUi(g);
+          if (err && err.status === 401) {
+            setCurrentUser(null, []);
+            openAuth('login', 'Sua sessão expirou. Entre de novo para curtir.');
+          } else {
+            toast('⚠️ Não foi possível registrar sua curtida agora.');
+          }
+        } finally {
+          likingIds.delete(g.id);
+        }
+      });
+
+      // Excluir jogo (somente dono)
+      dom('btn-player-delete').addEventListener('click', () => {
+        const g = getGameById(currentPlayingId);
+        if (!g || g.authorUid !== currentUid) return;
+        openConfirm({
+          title: 'Excluir jogo?',
+          message: 'Tem certeza que deseja excluir "' + g.title + '"? Essa ação não pode ser desfeita.',
+          yesText: 'Excluir',
+          onYes: async () => {
+            const removeFromList = () => {
+              games = games.filter((x) => x.id !== g.id);
+              gamesIndexDirty = true;
+              renderGames();
+              closePlayer();
+            };
+            if (!canSyncCloud()) {
+              removeFromList();
+              scheduleSaveLocalGames();
+              toast('🗑️ Jogo excluído!');
+              return;
+            }
+            try {
+              await api('DELETE', '/api/games/' + encodeURIComponent(g.id), {});
+              removeFromList();
+              toast('🗑️ Jogo excluído!');
+            } catch (err) {
+              toast('⚠️ Não foi possível excluir este jogo' + (err && err.message ? ': ' + err.message : '.'));
+            }
+          }
+        });
+      });
+
+      // Modal de confirmação
+      dom('btn-confirm-no').addEventListener('click', closeConfirm);
+      dom('btn-confirm-yes').addEventListener('click', () => {
+        const fn = confirmYesHandler;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      // Tecla ESC fecha o modal superior (exceto aviso inicial obrigatório)
+      window.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Escape') return;
+        if (!dom('confirm-modal').classList.contains('hidden')) closeConfirm();
+        else if (!dom('auth-modal').classList.contains('hidden')) closeAuth();
+        else if (!dom('player-modal').classList.contains('hidden')) closePlayer();
+        else if (!dom('studio-modal').classList.contains('hidden')) closeStudio();
+      });
+
+      // Monitor de erros e pronto vindo dos iframes isolados
+      window.addEventListener('message', (ev) => {
+        const data = ev && ev.data;
+        if (!data || typeof data !== 'object') return;
+        const fromStage = Boolean(stageFrameRef && ev.source === stageFrameRef.contentWindow && data.channel === stageRunChannel);
+        const fromPlayer = Boolean(playerFrameRef && ev.source === playerFrameRef.contentWindow && data.channel === playerRunChannel);
+        if (!fromStage && !fromPlayer) return;
+
+        if (data.__tbError) {
+          const lineInfo = data.line ? ' (linha ' + data.line + ')' : '';
+          const errText = String(data.message || 'Erro de JavaScript') + lineInfo;
+          if (fromStage) {
+            stageHasError = true;
+            setTacoBot('error', errText, false);
+          } else if (fromPlayer) {
+            const errBar = dom('player-err');
+            errBar.textContent = '⚠️ Erro no jogo: ' + errText;
+            errBar.classList.remove('hidden');
+          }
+        }
+      });
+
+      // Libera trava draggable se soltar ponteiro fora da alça
+      const resetDraggables = () => {
+        document.querySelectorAll('#blocks-canvas .scratch-block[draggable="true"]').forEach((n) => {
+          n.draggable = false;
+        });
+      };
+      window.addEventListener('pointerup', resetDraggables, { passive: true });
+      window.addEventListener('pointercancel', resetDraggables, { passive: true });
+
+      // Garante gravação pendente ao sair ou minimizar a aba
+      window.addEventListener('pagehide', flushPendingSaves);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) flushPendingSaves();
+        else refreshCloud();
+      });
+    };
+
+    // Inicialização
+    const boot = () => {
+      document.body.classList.add('modal-open'); // Welcome modal abre imediatamente
+      applyTheme(storageGet(window.localStorage, THEME_KEY) || 'light');
+      loadFontsAsync();
+      renderPalette();
+      renderBlocks();
+      bindEvents();
+
+      // Mostra "carregando" enquanto conversa com o servidor
+      isLoading = window.location.protocol !== 'file:';
+      renderGames();
+
+      authReadyPromise = initServer();
+    };
+
+    boot();
+  </script>
+</body>
+</html>
